@@ -607,6 +607,19 @@ void WEB_Quest::WRefresh()
          }
      }
 
+     if (WR->getMapName() == "atraos.map")
+     {
+         std::fill(iTimes, iTimes + RankRowStamps, 0);
+         sReturn = WR->Kalk_Event24(iTimes);
+         if (sReturn == "")
+         {
+             iValue = 0;
+
+             iValue += iTimes[0] * 1; //Time
+             refresh = refresh || Add_Player_to_Quest("516", iValue);
+         }
+     }
+
      if (refresh)status->setText("Events Refreshed");
      else status->setText("Cant fint matching event: " + sReturn);
     
@@ -755,6 +768,7 @@ std::string WEB_Quest::sToolTipp(unsigned int in, unsigned long long Number)
     //case 103:
     //case 104:
     //case 514:
+    //case 516:
     default:
         return "Time: " + sTime(Number);
     }

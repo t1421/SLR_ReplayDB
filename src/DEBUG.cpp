@@ -61,7 +61,7 @@ DEBUG::DEBUG(std::string sLogName, bool _bGUI, bool _bFile, bool _bFilter)
 		Fill_DBArray("WEB_Tome_Leave", "*", "*", "true");
 		
 		Fill_DBArray("WEB_Event", "*", "*", "true");
-		Fill_DBArray("WEB_Quest", "*", "*", "true");
+		Fill_DBArray("WEB_Quest", "*", "*", "true");		
 		Fill_DBArray("WEB_Rank", "*", "*", "true");
 		Fill_DBArray("WEB_Bounty", "*", "*", "true");
 		
@@ -146,6 +146,7 @@ DEBUG::DEBUG(std::string sLogName, bool _bGUI, bool _bFile, bool _bFilter)
 		Fill_DBArray("Question", "sToolTipp", "*", "false");
 		Fill_DBArray("Stream", "CleanCardNames", "*", "false");
 		Fill_DBArray("Stream", "CleanChatMessage", "*", "false");
+		Fill_DBArray("WEB_Quest", "sToolTipp", "*", "false");
 		
 		/////////////////////////////////////////////////////
 

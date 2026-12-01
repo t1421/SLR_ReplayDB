@@ -1055,13 +1055,13 @@ void Replay::EchoPlayerDecks()
 void Replay::EchoAction(std::string sAction)
 {
 	MISS;
-	printf("count # Time # Position # Type # ActionPlayer # PlayerID # Card # AdditionalInfo \n");
+	printf("count # Time # Position # Type # ActionPlayer # PlayerID # Card # AdditionalInfo # X # Y \n");
 	for (unsigned int i = 0; i < ActionMatrix.size(); i++)
 	{
 		if (ActionMatrix[i]->Type == 4045 && sAction != std::to_string(4045))continue;
 		if (std::to_string(ActionMatrix[i]->Type) == sAction || sAction == "*")
 		{
-			printf("%u # %s # %u # %lu  # %lu # %llu  # %lu # %s \n", 
+			printf("%u # %s # %u # %lu  # %lu # %llu  # %lu # %s # %f # %f\n", 
 				i,
 				sTime(ActionMatrix[i]->Time).c_str() ,
 				ActionMatrix[i]->Position, 
@@ -1069,7 +1069,9 @@ void Replay::EchoAction(std::string sAction)
 				ActionMatrix[i]->ActionPlayer ,
 				ActionMatrix[i]->PlayerID ,
 				ActionMatrix[i]->Card ,
-				ActionMatrix[i]->AdditionalInfo.c_str() 
+				ActionMatrix[i]->AdditionalInfo.c_str() ,
+				ActionMatrix[i]->X,
+				ActionMatrix[i]->Y
 			);
 		}
 

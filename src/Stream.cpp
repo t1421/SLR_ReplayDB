@@ -111,6 +111,14 @@ void Stream::Init()
 	CardPool.emplace_back(CleanCardNames("Promo Viridya"), "_MIS16");
 	CardPool.emplace_back(CleanCardNames("Viridya Promo"), "_MIS16");
 
+	CardPool.emplace_back(CleanCardNames("Lost Breach"), "_MIS17");
+	CardPool.emplace_back(CleanCardNames("Lost Soul Corrupter"), "_MIS18");
+	CardPool.emplace_back(CleanCardNames("Green Caster"), "_MIS19");
+	CardPool.emplace_back(CleanCardNames("Soul Twins"), "_MIS20");
+	
+
+	
+
 	// Init Vars
 	lastPosInFile = 0;
 
