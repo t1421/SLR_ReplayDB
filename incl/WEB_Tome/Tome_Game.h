@@ -103,8 +103,18 @@ public:
 	bool bNoDoubleReforging;
 
 	bool bNoAffinities;
-	bool bNoPromos;
 
+	bool bBoosterContentEditionTwilight;
+	bool bBoosterContentEditionRenegade;
+	bool bBoosterContentEditionLostSouls;
+	bool bBoosterContentEditionAmii;
+	bool bBoosterContentEditionRebirth;
+
+	bool bBoosterContentRarityUR;
+	bool bBoosterContentRarityR;
+	bool bBoosterContentRarityUC;
+	bool bBoosterContentRarityC;
+	bool bBoosterContentRarityPromo;
 
 	std::vector <Tome_Player*> vPlayer;
 

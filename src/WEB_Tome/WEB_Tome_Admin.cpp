@@ -26,8 +26,8 @@
 #include <Wt/WComboBox.h>
 
 
-
 broker *(WEB_Tome_Admin::Bro) = NULL;
+
 
 struct WEB_Tome_Player
 {
@@ -66,9 +66,36 @@ struct WEB_Tome_Player
 	};
 };
 
+
+
 WEB_Tome_Admin::WEB_Tome_Admin(WEB_Container_Tome *Con_) : Con(Con_)
 {
 	MISS;
+
+	auto bindCheckBox = [=](Wt::WCheckBox* cb, bool Tome_Game::* member) {
+		cb->clicked().connect([=]() {
+			auto& game = Bro->vTomeGames[Con->BroGameID];
+			game->*member = cb->isChecked();
+			game->bSaveGame();
+			WRefresh();
+			Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
+			});
+		};
+
+	auto bindComboBox = [=](Wt::WComboBox* cb, auto member) {
+		cb->changed().connect([=]() {
+			const int index = cb->currentIndex();
+			if (index < 0)
+				return; // nichts ausgewählt
+
+			auto& field = (*Bro->vTomeGames[Con->BroGameID]).*member;
+			field = static_cast<std::remove_reference_t<decltype(field)>>(index);
+			auto& game = Bro->vTomeGames[Con->BroGameID];
+			game->bSaveGame();
+			WRefresh();
+			Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
+			});
+		};
 
 	cMain = new Wt::WContainerWidget();
 	waLink = new Wt::WAnchor();
@@ -121,10 +148,21 @@ WEB_Tome_Admin::WEB_Tome_Admin(WEB_Container_Tome *Con_) : Con(Con_)
 	wcNoDoubleBooster = new Wt::WCheckBox("No Duplicate Cards Booster");
 	
 	wcAllowRefroging = new Wt::WCheckBox("Allow Refroging");
-	wcNoDoubleRefroging = new Wt::WCheckBox("No Duplicate Cards Refroging");
+	wcNoDoubleReforging = new Wt::WCheckBox("No Duplicate Cards Refroging");
 		
 	wcNoAffinities = new Wt::WCheckBox("No Affinities");
-	wcNoPromos = new Wt::WCheckBox("No Promo Cards");
+
+	wcBoosterContentEditionTwilight = new Wt::WCheckBox("Twilight");
+	wcBoosterContentEditionRenegade = new Wt::WCheckBox("Renegade");
+	wcBoosterContentEditionLostSouls = new Wt::WCheckBox("LostSouls");
+	wcBoosterContentEditionAmii = new Wt::WCheckBox("Amii");
+	wcBoosterContentEditionRebirth = new Wt::WCheckBox("Rebirth");
+
+	wcBoosterContentRarityUR = new Wt::WCheckBox("UR");
+	wcBoosterContentRarityR = new Wt::WCheckBox("R");
+	wcBoosterContentRarityUC = new Wt::WCheckBox("UC");
+	wcBoosterContentRarityC = new Wt::WCheckBox("C");
+	wcBoosterContentRarityPromo = new Wt::WCheckBox("Promo");
 
 	wtGameID = new Wt::WText("");
 	wtAdminID = new Wt::WText("");
@@ -207,19 +245,40 @@ WEB_Tome_Admin::WEB_Tome_Admin(WEB_Container_Tome *Con_) : Con(Con_)
 	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcTapShowBoosterPerPlayerReforges)));
 	iRow++;
 
-	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h4> Others Settings </h4>"))));
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h4> Booster Content </h4>"))));
 	wtTempTable->elementAt(iRow, 0)->setColumnSpan(2);
-	
 	iRow++;
+
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Edition"))));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Rarity"))));
+	iRow++;
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentEditionTwilight)));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentRarityUR)));
+	iRow++;
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentEditionRenegade)));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentRarityR)));
+	iRow++;
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentEditionLostSouls)));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentRarityUC)));
+	iRow++;
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentEditionAmii)));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentRarityC)));
+	iRow++;
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentEditionRebirth)));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcBoosterContentRarityPromo)));
+	iRow++;
+
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h4> Others Settings </h4>"))));
+	wtTempTable->elementAt(iRow, 0)->setColumnSpan(2);	
+	iRow++;
+
 	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcAllowOpening)));
 	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcNoDoubleBooster)));
 	iRow++;
 	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcAllowRefroging)));
-	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcNoDoubleRefroging)));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcNoDoubleReforging)));
 	iRow++;	
 	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcNoAffinities)));
-	iRow++;
-	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcNoPromos)));
 	
 	wtTempTable->columnAt(0)->setWidth(250);
 	wtTempTable->columnAt(1)->setWidth(250);
@@ -230,11 +289,9 @@ WEB_Tome_Admin::WEB_Tome_Admin(WEB_Container_Tome *Con_) : Con(Con_)
 	{
 		wcAllowRefroging->disable();				
 	}
-	wcNoDoubleRefroging->disable();
+	wcNoDoubleReforging->disable();
 	
-
 	wcNoAffinities->disable();
-	wcNoPromos->disable();
 
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h4> Player Table </h4>"))));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelle)));
@@ -245,229 +302,67 @@ WEB_Tome_Admin::WEB_Tome_Admin(WEB_Container_Tome *Con_) : Con(Con_)
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtReplayResultCard)));
 	
 	MISD("#3");
-	wcShowGlobalBoosterProgress->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bShowGlobalBoosterProgress = wcShowGlobalBoosterProgress->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
-
-	wcTapShowPlayer->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowPlayer = wcTapShowPlayer->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-	}));
-	wcTapShowPlayerBoosterOpen->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowPlayerBoosterOpen = wcTapShowPlayerBoosterOpen->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
-	wcTapShowPlayerBoosterMax->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowPlayerBoosterMax = wcTapShowPlayerBoosterMax->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
+	bindCheckBox(wcShowGlobalBoosterProgress, &Tome_Game::bShowGlobalBoosterProgress);
+	bindCheckBox(wcTapShowPlayer, &Tome_Game::bTapShowPlayer);
+	bindCheckBox(wcTapShowPlayerBoosterOpen, &Tome_Game::bTapShowPlayerBoosterOpen);
+	bindCheckBox(wcTapShowPlayerBoosterMax, &Tome_Game::bTapShowPlayerBoosterMax);
 
 	MISD("#31");
-	wcTapShowBooster->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBooster = wcTapShowBooster->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	MISD("#311");
-	wcTapShowBoosterUR->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterUR = wcTapShowBoosterUR->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	MISD("#312");
-	wcTapShowBoosterR->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterR = wcTapShowBoosterR->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	MISD("#313");
-	wcTapShowBoosterUC->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterUC = wcTapShowBoosterUC->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	MISD("#314");
-	wcTapShowBoosterC->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterC = wcTapShowBoosterC->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	MISD("#314X");
-	wcTapShowBoosterBoosterType->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterBoosterType = wcTapShowBoosterBoosterType->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));	
-	MISD("#315");
-	wcTapShowBoosterOrder->changed().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->iTapShowBoosterOrder = wcTapShowBoosterOrder->currentIndex();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	MISD("#316");
-	wcTapShowBoosterBoosters->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterBoosters = wcTapShowBoosterBoosters->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
+	bindCheckBox(wcTapShowBooster, &Tome_Game::bTapShowBooster);
+	bindCheckBox(wcTapShowBoosterUR, &Tome_Game::bTapShowBoosterUR);
+	bindCheckBox(wcTapShowBoosterR, &Tome_Game::bTapShowBoosterR);
+	bindCheckBox(wcTapShowBoosterUC, &Tome_Game::bTapShowBoosterUC);
+	bindCheckBox(wcTapShowBoosterC, &Tome_Game::bTapShowBoosterC);
+
+	bindCheckBox(wcTapShowBoosterBoosterType, &Tome_Game::bTapShowBoosterBoosterType);
+	bindComboBox(wcTapShowBoosterOrder, &Tome_Game::iTapShowBoosterOrder);
 	MISD("#317");
-	wcTapShowBoosterRefroges->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterRefroges = wcTapShowBoosterRefroges->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
+
+
+	bindCheckBox(wcTapShowBoosterBoosters, &Tome_Game::bTapShowBoosterBoosters);
+	bindCheckBox(wcTapShowBoosterRefroges, &Tome_Game::bTapShowBoosterRefroges);
+
 	MISD("#32");
-	wcTapShowCards->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowCards = wcTapShowCards->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowCardsUR->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowCardsUR = wcTapShowCardsUR->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowCardsR->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowCardsR = wcTapShowCardsR->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowCardsUC->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowCardsUC = wcTapShowCardsUC->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowCardsC->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowCardsC = wcTapShowCardsC->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowCardsOrder->changed().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->iTapShowCardsOrder = wcTapShowCardsOrder->currentIndex();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	MISD("#33");
-	wcTapShowBoosterPerPlayer->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayer = wcTapShowBoosterPerPlayer->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-	}));
-	wcTapShowBoosterPerPlayerUR->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayerUR = wcTapShowBoosterPerPlayerUR->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowBoosterPerPlayerR->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayerR = wcTapShowBoosterPerPlayerR->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowBoosterPerPlayerUC->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayerUC = wcTapShowBoosterPerPlayerUC->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowBoosterPerPlayerC->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayerC = wcTapShowBoosterPerPlayerC->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowBoosterPerPlayerBoosterType->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayerBoosterType = wcTapShowBoosterPerPlayerBoosterType->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));	
-	wcTapShowBoosterPerPlayerOrder->changed().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->iTapShowBoosterPerPlayerOrder = wcTapShowBoosterPerPlayerOrder->currentIndex();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowBoosterPerPlayerBoosters->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayerBoosters = wcTapShowBoosterPerPlayerBoosters->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
-	wcTapShowBoosterPerPlayerReforges->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bTapShowBoosterPerPlayerReforges = wcTapShowBoosterPerPlayerReforges->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		WRefresh();
-		}));
+	bindCheckBox(wcTapShowCards, &Tome_Game::bTapShowCards);
+	bindCheckBox(wcTapShowCardsUR, &Tome_Game::bTapShowCardsUR);
+	bindCheckBox(wcTapShowCardsR, &Tome_Game::bTapShowCardsR);
+	bindCheckBox(wcTapShowCardsUC, &Tome_Game::bTapShowCardsUC);
+	bindCheckBox(wcTapShowCardsC, &Tome_Game::bTapShowCardsC);
+	bindComboBox(wcTapShowCardsOrder, &Tome_Game::iTapShowCardsOrder);
 
+	MISD("#33");	
+	bindCheckBox(wcTapShowBoosterPerPlayer, &Tome_Game::bTapShowBoosterPerPlayer);
+	bindCheckBox(wcTapShowBoosterPerPlayerUR, &Tome_Game::bTapShowBoosterPerPlayerUR);
+	bindCheckBox(wcTapShowBoosterPerPlayerR, &Tome_Game::bTapShowBoosterPerPlayerR);
+	bindCheckBox(wcTapShowBoosterPerPlayerUC, &Tome_Game::bTapShowBoosterPerPlayerUC);
+	bindCheckBox(wcTapShowBoosterPerPlayerC, &Tome_Game::bTapShowBoosterPerPlayerC);
+	bindCheckBox(wcTapShowBoosterPerPlayerBoosterType, &Tome_Game::bTapShowBoosterPerPlayerBoosterType);
+	bindComboBox(wcTapShowBoosterPerPlayerOrder, &Tome_Game::iTapShowBoosterPerPlayerOrder);
+
+	bindCheckBox(wcTapShowBoosterPerPlayerBoosters, &Tome_Game::bTapShowBoosterPerPlayerBoosters);
+	bindCheckBox(wcTapShowBoosterPerPlayerReforges, &Tome_Game::bTapShowBoosterPerPlayerReforges);
+	
 	MISD("#333");
-
-	wcAllowOpening->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bAllowOpening = wcAllowOpening->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-	}));
-	wcNoDoubleBooster->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bNoDoubleBooster = wcNoDoubleBooster->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
+	bindCheckBox(wcAllowOpening, &Tome_Game::bAllowOpening);
+	bindCheckBox(wcNoDoubleBooster, &Tome_Game::bNoDoubleBooster);
 	MISD("#34");
-	wcAllowRefroging->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bAllowRefroging = wcAllowRefroging->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
-	wcNoDoubleRefroging->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bNoDoubleReforging = wcNoDoubleRefroging->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
+	bindCheckBox(wcAllowRefroging, &Tome_Game::bAllowRefroging);
+	bindCheckBox(wcNoDoubleReforging, &Tome_Game::bNoDoubleReforging);
 	MISD("#35");
 	
-	wcNoAffinities->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bNoAffinities = wcNoAffinities->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
-	wcNoPromos->clicked().connect(std::bind([=]() {
-		Bro->vTomeGames[Con->BroGameID]->bNoPromos = wcNoPromos->isChecked();
-		Bro->vTomeGames[Con->BroGameID]->bSaveGame();
-		WRefresh();
-		Bro->postChatEventMIS(std::to_string(Con->BroGameID), "global");
-		}));
+	bindCheckBox(wcNoAffinities, &Tome_Game::bNoAffinities);
+
+	bindCheckBox(wcBoosterContentEditionTwilight, &Tome_Game::bBoosterContentEditionTwilight);
+	bindCheckBox(wcBoosterContentEditionRenegade, &Tome_Game::bBoosterContentEditionRenegade);
+	bindCheckBox(wcBoosterContentEditionLostSouls, &Tome_Game::bBoosterContentEditionLostSouls);
+	bindCheckBox(wcBoosterContentEditionAmii, &Tome_Game::bBoosterContentEditionAmii);
+	bindCheckBox(wcBoosterContentEditionRebirth, &Tome_Game::bBoosterContentEditionRebirth);
+
+	bindCheckBox(wcBoosterContentRarityUR, &Tome_Game::bBoosterContentRarityUR);
+	bindCheckBox(wcBoosterContentRarityR, &Tome_Game::bBoosterContentRarityR);
+	bindCheckBox(wcBoosterContentRarityUC, &Tome_Game::bBoosterContentRarityUC);
+	bindCheckBox(wcBoosterContentRarityC, &Tome_Game::bBoosterContentRarityC);
+	bindCheckBox(wcBoosterContentRarityPromo, &Tome_Game::bBoosterContentRarityPromo);
 
 	wbSave->clicked().connect(std::bind([=]() {		
 		TabelToBro();
@@ -656,15 +551,22 @@ void WEB_Tome_Admin::WRefresh()
 	
 	MISD("#6");
 	wcAllowRefroging->setChecked(Bro->vTomeGames[Con->BroGameID]->bAllowRefroging);
-	wcNoDoubleRefroging->setChecked(Bro->vTomeGames[Con->BroGameID]->bNoDoubleReforging);
+	wcNoDoubleReforging->setChecked(Bro->vTomeGames[Con->BroGameID]->bNoDoubleReforging);
 	MISD("#6");
-
-	
-
 	
 	wcNoAffinities->setChecked(Bro->vTomeGames[Con->BroGameID]->bNoAffinities);
-	wcNoPromos->setChecked(Bro->vTomeGames[Con->BroGameID]->bNoPromos);
+	
+	wcBoosterContentEditionTwilight->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentEditionTwilight);
+	wcBoosterContentEditionRenegade->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentEditionRenegade);
+	wcBoosterContentEditionLostSouls->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentEditionLostSouls);
+	wcBoosterContentEditionAmii->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentEditionAmii);
+	wcBoosterContentEditionRebirth->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentEditionRebirth);
 
+	wcBoosterContentRarityUR->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentRarityUR);
+	wcBoosterContentRarityR->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentRarityR);
+	wcBoosterContentRarityUC->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentRarityUC);
+	wcBoosterContentRarityC->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentRarityC);
+	wcBoosterContentRarityPromo->setChecked(Bro->vTomeGames[Con->BroGameID]->bBoosterContentRarityPromo);
 	FixTable();
 
 	MISE;
@@ -678,6 +580,8 @@ void WEB_Tome_Admin::FixTable()
 	//Add New 
 	for each(Tome_Player* iTP in Bro->vTomeGames[Con->BroGameID]->vPlayer)
 	{
+		MISD("Start: " + iTP->sPlayerID);
+
 		bFound = false;
 		for each(WEB_Tome_Player* iWTP in Tabel_Player)
 			if (iTP->sPlayerID == iWTP->wtPlayerID->text())
@@ -685,6 +589,8 @@ void WEB_Tome_Admin::FixTable()
 				bFound = true;
 				break;
 			}
+
+		MISD("bFound: " + std::to_string(bFound));
 		if (bFound == true)continue;
 		else
 		{

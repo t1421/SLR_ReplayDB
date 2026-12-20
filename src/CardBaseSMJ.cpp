@@ -23,6 +23,10 @@
 #include <random>
 #include <boost/algorithm/string.hpp>
 
+#ifdef BrokerTome
+#include "..\incl\WEB_Tome\Tome_Game.h"
+#endif
+
 broker *(CardBaseSMJ::Bro) = NULL;
 
 
@@ -102,10 +106,7 @@ bool CardBaseSMJ::Init()
 		SMJCard_TEMP->rarity = Card["rarity"].asInt();
 		SMJCard_TEMP->promo = Card["promo"].asInt();
 		SMJCard_TEMP->movementType = Card["movementType"].asInt();
-		
-		
-		
-		
+		SMJCard_TEMP->edition = Card["edition"].asInt();
 		
 		jTEMP = Card["officialCardIds"];
 		//IDs i = 0; i < AllCards.size(); i++)
@@ -831,10 +832,10 @@ bool CardBaseSMJ::IMGtoQSL(int iCardID)
 #endif
 
 #ifdef BrokerTome
-Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, bool bNoDouble, std::vector<Tome_Booster*> vOpendBooster)
+Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster, Tome_Game *BoosterSettings)
 {
 	MISS;
-
+	
 	//Card 1: 0.5% Promo, 19.5% Ultra Rare, 80 % Rare
 	//Card 2 : 15 % Rare, 85 % Uncommon
 	//Card 3 : 20 % Uncommon, 80 % Common
@@ -860,12 +861,14 @@ Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, bool bNoDouble, std::v
 	bool bCheck;
 	for (unsigned int i = 0; i < SMJMatrix.size(); i++)
 	{
+		//Only Cards for Matching Booster
 		bCheck = false;
 		for (unsigned int j = 0; j < SMJMatrix[i]->vBoosters.size() && bCheck == false; j++)
 			if (std::to_string(SMJMatrix[i]->vBoosters[j]) == iType) bCheck = true;
 		if (bCheck == false)continue;
 
-		if (bNoDouble)
+		//No Dubicat CHeck
+		if (BoosterSettings->bNoDoubleBooster)
 		{
 			for (Tome_Booster* B : vOpendBooster)
 			{
@@ -875,6 +878,21 @@ Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, bool bNoDouble, std::v
 				}
 			}
 		}
+
+		//Edition Check
+		if (!BoosterSettings->bBoosterContentEditionTwilight && SMJMatrix[i]->edition == 0)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentEditionRenegade && SMJMatrix[i]->edition == 1)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentEditionLostSouls && SMJMatrix[i]->edition == 2)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentEditionAmii && SMJMatrix[i]->edition == 3)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentEditionRebirth && SMJMatrix[i]->edition == 4)goto SkipCard;
+
+		//Rarity Check
+		if (!BoosterSettings->bBoosterContentRarityUR && SMJMatrix[i]->rarity == 3)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentRarityR && SMJMatrix[i]->rarity == 2)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentRarityUC && SMJMatrix[i]->rarity == 1)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentRarityC && SMJMatrix[i]->rarity == 0)goto SkipCard;
+		if (!BoosterSettings->bBoosterContentRarityPromo && SMJMatrix[i]->promo == 1)goto SkipCard;
+
 
 		if (SMJMatrix[i]->promo == 1)
 		{

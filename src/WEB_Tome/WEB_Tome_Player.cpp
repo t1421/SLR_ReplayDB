@@ -7,6 +7,7 @@
 #include "..\..\incl\WEB_Tome\WEB_Tome_Player.h"
 #include "..\..\incl\WEB_Tome\WEB_Container_Tome.h"
 #include "..\..\incl\WEB_Tome\Tome_Game.h"
+#include "..\..\incl\WEB_Tome\WEB_Tome_Leave.h"
 
 #include "..\..\incl\WEB_Analyser\WEB_Analyser.h"
 
@@ -214,10 +215,13 @@ void WEB_Tome_Player::WRefresh()
 	MISS;
 
 	std::string playerID = Con->getPlayerID();
-	unsigned int PlayerIndex = Bro->vTomeGames[Con->BroGameID]->iGetPlayerIndex(playerID);
+	int PlayerIndex = Bro->vTomeGames[Con->BroGameID]->iGetPlayerIndex(playerID);
+	MISD(playerID);
+	MISD(PlayerIndex);
 	if (PlayerIndex < 0)
 	{
 		MISEA("V2 !!!");
+		Con->Leave->WRefresh();
 		return;
 	}
 
@@ -264,7 +268,7 @@ void WEB_Tome_Player::WRefresh()
 		dynamic_cast<Wt::WPushButton *>(wtBooster->elementAt(3, i + 1)->widget(0))->clicked().connect(std::bind([=]() {
 			//Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters.push_back(Bro->J_OpenBooster(EnumBoosters[i].first));
 			Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters.push_back(Bro->J->OpenBooster(EnumBoosters[i].first,
-				Bro->vTomeGames[Con->BroGameID]->bNoDoubleBooster, Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters));
+				Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters, Bro->vTomeGames[Con->BroGameID]));
 
 			if (Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->iMaxBoosters[i] < Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->iOpenBoosterOfType(EnumBoosters[i].first))
 				Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters[Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters.size() - 1]->sType = "-3";

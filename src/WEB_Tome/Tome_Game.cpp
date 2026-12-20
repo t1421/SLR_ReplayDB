@@ -11,7 +11,7 @@
 #include <fstream>
 #include <random>
 
-#define CurrentTOMEVersion 2
+#define CurrentTOMEVersion 3
 
 bool compareBoostersLfdnr(const Tome_Booster* a, const Tome_Booster* b) { return a->iLfdnr > b->iLfdnr; }
 bool compareBoostersType(const Tome_Booster* a, const Tome_Booster* b) { return std::atoi(a->sType.c_str()) > std::atoi(b->sType.c_str()); }
@@ -146,7 +146,20 @@ bool Tome_Game::bLoadGame(std::string _sGameID)
 			if (INI_Value_Check(line, "NoDoubleReforging"))bNoDoubleReforging = atoi(line.c_str());
 			
 			if (INI_Value_Check(line, "NoAffinities"))bNoAffinities = atoi(line.c_str());
-			if (INI_Value_Check(line, "NoPromos"))bNoPromos = atoi(line.c_str());
+			if (INI_Value_Check(line, "NoPromos"))bBoosterContentRarityPromo = ! atoi(line.c_str()); //V2
+
+			if (INI_Value_Check(line, "BoosterContentEditionTwilight"))bBoosterContentEditionTwilight = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentEditionRenegade"))bBoosterContentEditionRenegade = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentEditionLostSouls"))bBoosterContentEditionLostSouls = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentEditionAmii"))bBoosterContentEditionAmii = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentEditionRebirth"))bBoosterContentEditionRebirth = atoi(line.c_str());
+
+			if (INI_Value_Check(line, "BoosterContentRarityUR"))bBoosterContentRarityUR = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentRarityR"))bBoosterContentRarityR = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentRarityUC"))bBoosterContentRarityUC = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentRarityC"))bBoosterContentRarityC = atoi(line.c_str());
+			if (INI_Value_Check(line, "BoosterContentRarityPromo"))bBoosterContentRarityPromo = atoi(line.c_str());
+			
 			
 			//Player
 			if (INI_Value_Check(line, "P"))
@@ -241,6 +254,20 @@ bool Tome_Game::bLoadGame(std::string _sGameID)
 			}
 			iVersion = 2;
 		case 2:
+			bBoosterContentEditionTwilight = true;
+			bBoosterContentEditionRenegade = true;
+			bBoosterContentEditionLostSouls = true;
+			bBoosterContentEditionAmii = true;
+			bBoosterContentEditionRebirth = true;
+
+			bBoosterContentRarityUR = true;
+			bBoosterContentRarityR = true;
+			bBoosterContentRarityUC = true;
+			bBoosterContentRarityC = true;
+			//bBoosterContentRarityPromo = true; //Conv during load
+
+			iVersion = 3;
+		case 3:
 
 		default:
 			bSaveGame();
@@ -301,8 +328,18 @@ void Tome_Game::Init()
 	bNoDoubleReforging = false;
 	
 	bNoAffinities = false;
-	bNoPromos = false;
 
+	bBoosterContentEditionTwilight = true;
+	bBoosterContentEditionRenegade = true;
+	bBoosterContentEditionLostSouls = true;
+	bBoosterContentEditionAmii = true;
+	bBoosterContentEditionRebirth = true;
+
+	bBoosterContentRarityUR = true;
+	bBoosterContentRarityR = true;
+	bBoosterContentRarityUC = true;
+	bBoosterContentRarityC = true;
+	bBoosterContentRarityPromo = true;
 
 	vPlayer.clear();
 	MISE;
@@ -372,7 +409,18 @@ bool Tome_Game::bSaveGame()
 		ofFile << "NoDoubleReforging=" << bNoDoubleReforging << "\n";
 		
 		ofFile << "NoAffinities="<<bNoAffinities << "\n";
-		ofFile << "NoPromos="<<bNoPromos << "\n";
+
+		ofFile << "BoosterContentEditionTwilight=" << bBoosterContentEditionTwilight << "\n";
+		ofFile << "BoosterContentEditionRenegade=" << bBoosterContentEditionRenegade << "\n";
+		ofFile << "BoosterContentEditionLostSouls=" << bBoosterContentEditionLostSouls << "\n";
+		ofFile << "BoosterContentEditionAmii=" << bBoosterContentEditionAmii << "\n";
+		ofFile << "BoosterContentEditionRebirth=" << bBoosterContentEditionRebirth << "\n";		
+
+		ofFile << "BoosterContentRarityUR=" << bBoosterContentRarityUR << "\n";
+		ofFile << "BoosterContentRarityR=" << bBoosterContentRarityR << "\n";
+		ofFile << "BoosterContentRarityUC=" << bBoosterContentRarityUC << "\n";
+		ofFile << "BoosterContentRarityC=" << bBoosterContentRarityC << "\n";
+		ofFile << "BoosterContentRarityPromo=" << bBoosterContentRarityPromo << "\n";
 		
 		for (unsigned int i = 0; i < vPlayer.size(); i++)
 		{

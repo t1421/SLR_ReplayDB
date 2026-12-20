@@ -55,10 +55,21 @@ public:
 	Wt::WCheckBox* wcNoDoubleBooster;
 
 	Wt::WCheckBox* wcAllowRefroging;
-	Wt::WCheckBox* wcNoDoubleRefroging;
+	Wt::WCheckBox* wcNoDoubleReforging;
 		
 	Wt::WCheckBox* wcNoAffinities;
-	Wt::WCheckBox* wcNoPromos;
+
+	Wt::WCheckBox* wcBoosterContentEditionTwilight;
+	Wt::WCheckBox* wcBoosterContentEditionRenegade;
+	Wt::WCheckBox* wcBoosterContentEditionLostSouls;
+	Wt::WCheckBox* wcBoosterContentEditionAmii;
+	Wt::WCheckBox* wcBoosterContentEditionRebirth;
+
+	Wt::WCheckBox* wcBoosterContentRarityUR;
+	Wt::WCheckBox* wcBoosterContentRarityR;
+	Wt::WCheckBox* wcBoosterContentRarityUC;
+	Wt::WCheckBox* wcBoosterContentRarityC;
+	Wt::WCheckBox* wcBoosterContentRarityPromo;
 	
 	Wt::WText *wtGameID;
 	Wt::WText *wtAdminID;

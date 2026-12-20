@@ -54,7 +54,7 @@ public:
 	std::vector<SMJCard*> SMJMatrix;
 
 #ifdef BrokerTome
-	Tome_Booster* OpenBooster(std::string iType, bool bNoDouble, std::vector<Tome_Booster*> vOpendBooster);
+	Tome_Booster* OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster, Tome_Game* BoosterSettings);
 	std::unique_ptr<SMJCard> Reforge(Tome_Booster* B);
 	std::vector<std::shared_ptr<SMJCard>> DeckCodeToCardVector(std::string sDeckCode);
 #endif

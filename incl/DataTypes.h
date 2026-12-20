@@ -156,6 +156,7 @@ struct SMJCard {
 	std::vector <int> vBoosters;
 	int reforged;
 	unsigned char movementType;
+	unsigned char edition;
 
 	SMJCard():reforged(0){};
 	SMJCard(unsigned short _cardId) :cardId(_cardId), reforged(0) {};
