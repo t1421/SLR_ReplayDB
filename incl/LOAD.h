@@ -24,6 +24,7 @@ public:
 	std::string sWebTome;
 	std::string sWebLotto;
 	std::string sWebKing;
+	std::string sWebDraft;
 
 	std::string sPMV_PATH;
 	std::string sPMV_AUTO_PATH;
@@ -34,7 +35,8 @@ public:
 	std::string sRANK_PATH;
 	std::string sTOME_SAVE_PATH;
 	std::string sLOTTO_SAVE_PATH;
-	std::string sKING_SAVE_PATH;	
+	std::string sKING_SAVE_PATH;
+	std::string sDRAFT_SAVE_PATH;	
 
 	std::string sTMP_PATH;
 	std::string sSMJPIC_PATH;

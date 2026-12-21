@@ -282,7 +282,7 @@ void Tome_Game::Init()
 {
 	MISS;
 
-	iVersion = 2;
+	iVersion = 0;
 	bHasGame = false;
 
 	sGameID = "";

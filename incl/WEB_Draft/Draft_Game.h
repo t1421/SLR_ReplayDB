@@ -1,0 +1,54 @@
+#ifndef Tome_Game_H
+#define Tome_Game_H
+
+#define NumBoostersTypes 14 + 1
+#include "..\DataTypes.h"
+
+bool compareCardColour(const std::unique_ptr<SMJCard>& a, const std::unique_ptr<SMJCard>& b);
+
+class Draft_Game
+{
+public:
+
+	int iVersion;
+	bool bHasGame;
+
+	std::string sGameID;
+	std::string sAdminID;
+
+	unsigned int iAmountCardsFromBoosterForPlayer;
+	unsigned int iAmountCardsFromBoosterBeforBurn;
+	unsigned int iAmountBoostersForPlayers;
+
+	std::vector <Player*> vPlayer;
+	std::vector <Tome_Booster*> vBoosters;
+
+	Draft_Game();
+	Draft_Game(std::string _sGameID);
+
+	void Init();
+	void AddPlayer();
+	bool bCheckPlayer(std::string sPlayer);
+
+
+	bool bNewGame();	
+	
+	bool bLoadGame(std::string _sGameID);
+	bool bSaveGame();
+	int iGetPlayerIndex(unsigned long long iPlayerID);
+	
+	static broker* Bro;
+	static void learnBro(broker *_Bro) { Bro = _Bro; }
+
+	~Draft_Game() {
+		for (auto card : vPlayer)delete card;		
+		vPlayer.clear();
+
+		for (auto booster : vBoosters)delete booster;
+		vBoosters.clear();
+	}
+
+};
+
+
+#endif // WEB_Tome_Debug_H

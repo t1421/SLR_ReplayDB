@@ -39,6 +39,7 @@ class WEB_Main;
 class MIS_Rank;
 class CardBaseSMJ;
 class Tome_Game;
+class Draft_Game;
 class LottoWeek;
 class Challonge;
 class Quiz;
@@ -116,7 +117,7 @@ public:
 	int getPlayerEXP(std::string sName);
 #endif
 
-#if defined BrokerTome || defined BrokerLotto || defined BrokerKing
+#if defined BrokerTome || defined BrokerLotto || defined BrokerKing || defined BrokerDraft
 	void postChatEventMIS(std::string Value1);
 	void postChatEventMIS(std::string Value1, std::string Value2);
 	void postChatEventMIS(std::string Value1, std::string Value2, std::string Value3);
@@ -126,6 +127,11 @@ public:
 #if defined BrokerTome
 	std::vector <Tome_Game*> vTomeGames;
 	int getTomeGame(std::string sGameID);	
+#endif
+
+#if defined BrokerDraft
+	std::vector <Draft_Game*> vDraftGames;
+	int getDraftGame(std::string sGameID);
 #endif
 
 #if defined BrokerLotto

@@ -35,6 +35,7 @@ struct Card {
 
 struct Player {
 	Player() {};
+	Player(unsigned long long _PlayerID, std::string _Name):PlayerID(_PlayerID), Name(_Name){};
 	std::string Name;
 	unsigned long long PlayerID;
 	unsigned long ActionPlayer;

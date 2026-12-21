@@ -28,6 +28,8 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SLR_StreamCard", "SLR_Strea
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SLR_King", "SLR_King\SLR_King.vcxproj", "{AF2F9B54-1713-47B5-AE49-1E841982938D}"
 EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "SLR_Draft", "SLR_Draft\SLR_Draft.vcxproj", "{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -116,6 +118,14 @@ Global
 		{AF2F9B54-1713-47B5-AE49-1E841982938D}.Release|x64.Build.0 = Release|x64
 		{AF2F9B54-1713-47B5-AE49-1E841982938D}.Release|x86.ActiveCfg = Release|Win32
 		{AF2F9B54-1713-47B5-AE49-1E841982938D}.Release|x86.Build.0 = Release|Win32
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Debug|x64.ActiveCfg = Debug|x64
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Debug|x64.Build.0 = Debug|x64
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Debug|x86.ActiveCfg = Debug|Win32
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Debug|x86.Build.0 = Debug|Win32
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Release|x64.ActiveCfg = Release|x64
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Release|x64.Build.0 = Release|x64
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Release|x86.ActiveCfg = Release|Win32
+		{07581ADD-CEB9-4BC2-9288-FB84E0E976AA}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

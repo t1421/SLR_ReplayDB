@@ -47,6 +47,7 @@ void LOAD::Load_Settings(std::string sName)
 			if (INI_Value_Check(line, "TOME_SAVE_PATH"))sTOME_SAVE_PATH = line.c_str();
 			if (INI_Value_Check(line, "LOTTO_SAVE_PATH"))sLOTTO_SAVE_PATH = line.c_str();
 			if (INI_Value_Check(line, "KING_SAVE_PATH"))sKING_SAVE_PATH = line.c_str();
+			if (INI_Value_Check(line, "DRAFT_SAVE_PATH"))sDRAFT_SAVE_PATH = line.c_str();
 			
 			
 
@@ -85,6 +86,7 @@ void LOAD::Load_Settings(std::string sName)
 			if (INI_Value_Check(line, "WebTome"))sWebTome = line.c_str();
 			if (INI_Value_Check(line, "WebLotto"))sWebLotto = line.c_str();
 			if (INI_Value_Check(line, "WebKing"))sWebKing = line.c_str();
+			if (INI_Value_Check(line, "WebDraft"))sWebDraft = line.c_str();
 
 			if (INI_Value_Check(line, "TOME_REFORGE"))iTOME_REFORGE = atoi(line.c_str());
 

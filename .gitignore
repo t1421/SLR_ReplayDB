@@ -15,6 +15,7 @@ SLR_Challonge/Release/
 SLR_Quiz/Release/
 SLR_StreamCard/Release/
 SLR_King/Release/
+SLR_Draft/Release/
 Release/SLR_ReplayDB.iobj
 Release/SLR_ReplayDB.ipdb
 Release/SLR_ReplayDB.pdb
@@ -45,7 +46,9 @@ Release/SLR_StreamCard.pdb
 Release/SLR_King.iobj
 Release/SLR_King.ipdb
 Release/SLR_King.pdb
-
+Release/SLR_Draft.iobj
+Release/SLR_Draft.ipdb
+Release/SLR_Draft.pdb
 
 *.mov
 *.cer
@@ -58,6 +61,7 @@ Release/LOG/
 Release/resources/SMJPICSMALL/
 Release/resources/SMJIMG/
 Release/TOME/
+Release/DRAFT/
 Release/nginx/logs/
 Debug/
 Release/Private.ini

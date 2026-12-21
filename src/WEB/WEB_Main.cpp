@@ -20,6 +20,9 @@
 #if defined BrokerKing
 #include "..\..\incl\WEB_King\WEB_Container_King.h"
 #endif
+#if defined BrokerDraft
+#include "..\..\incl\WEB_Draft\WEB_Container_Draft.h"
+#endif
 
 broker *(WEB_Main::Bro) = NULL;
 
@@ -36,6 +39,9 @@ std::unique_ptr<Wt::WApplication> createApplication(const Wt::WEnvironment& env)
 #endif
 #if defined BrokerKing
 	return std::make_unique<WEB_Container_King>(env);
+#endif
+#if defined BrokerDraft
+	return std::make_unique<WEB_Container_Draft>(env);
 #endif
 }
 
@@ -55,6 +61,9 @@ void WEB_Main::Init_W()
 #endif
 #if defined BrokerKing
 		sThreadName = "WK";
+#endif
+#if defined BrokerDraft
+		sThreadName = "WD";
 #endif
 
 		std::string sLog_path = Log_path;

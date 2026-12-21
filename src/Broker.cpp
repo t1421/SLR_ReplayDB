@@ -14,13 +14,13 @@
 #include "..\incl\Stream.h" 
 #endif
 
-#if defined BrokerTome || defined BrokerNormal || defined BrokerWeb || defined BrokerLotto || defined BrokerPVP || defined BrokerKing
+#if defined BrokerTome || defined BrokerNormal || defined BrokerWeb || defined BrokerLotto || defined BrokerPVP || defined BrokerKing || defined BrokerDraft
 #include "..\incl\Replay.h" 
 #include "..\incl\Reader.h" 
 #include "..\incl\Thread_MIS.h" 
 #endif
 
-#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerKing
+#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerKing || defined BrokerDraft
 #include "..\incl\Utility.h"
 
 #include "..\incl\WEB\WEB_Main.h"
@@ -29,7 +29,7 @@
 #include "..\incl\WEB_Analyser\WEB_Analyser.h"
 #endif
 
-#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto
+#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerDraft
 #include "..\incl\WEB\WEB_Toolbar.h"
 #endif
 
@@ -77,6 +77,11 @@
 #include "..\incl\WEB_King\WEB_King_Player.h"
 #endif
 
+#if defined BrokerDraft
+#include "..\incl\WEB_Draft\Draft_Game.h"
+#include "..\incl\WEB_Draft\WEB_Container_Draft.h"
+#endif
+
 #if defined  BrokerChallonge
 #include "..\incl\Challonge.h"
 #endif
@@ -115,13 +120,13 @@ broker::broker()
 	S = NULL;
 #endif
 
-#if defined BrokerNormal || defined BrokerWeb || defined BrokerTome || defined BrokerLotto  || defined BrokerPVP || defined BrokerKing
+#if defined BrokerNormal || defined BrokerWeb || defined BrokerTome || defined BrokerLotto  || defined BrokerPVP || defined BrokerKing || defined BrokerDraft
 	Replay::learnBro(this);
 	Reader::learnBro(this);
 	Thread_MIS::learnBro(this);
 #endif
 
-#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerKing
+#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerKing || defined BrokerDraft
 	WEB_Main::learnBro(this);
 	WEB_Server::learnBro(this);
 	WEB_Analyser::learnBro(this);
@@ -129,7 +134,7 @@ broker::broker()
 	W = NULL;
 #endif
 
-#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto
+#if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerDraft
 	WEB_Toolbar::learnBro(this);
 #endif
 
@@ -161,8 +166,11 @@ broker::broker()
 	WEB_Tome_Leave::learnBro(this);
 	
 	Tome_Game::learnBro(this);
+#endif
 
-	
+#if defined BrokerDraft
+	Draft_Game::learnBro(this);
+	WEB_Container_Draft::learnBro(this);
 #endif
 
 #ifdef BrokerNormal || defined BrokerPVP || defined BrokerQuiz
@@ -538,7 +546,24 @@ int broker::getTomeGame(std::string sGameID)
 }
 #endif
 
-#if defined BrokerTome || defined BrokerLotto || defined BrokerKing
+#if defined BrokerDraft
+int broker::getDraftGame(std::string sGameID)
+{
+	if (sGameID == "") return -1;
+	for (unsigned int iTemp = 0; iTemp < vDraftGames.size(); iTemp++)
+		if (vDraftGames[iTemp]->sGameID == sGameID) return iTemp;
+	Draft_Game* dg = new Draft_Game(sGameID);
+	if (dg->sGameID == sGameID || sGameID == "NEW")
+	{
+		vDraftGames.push_back(dg);
+		return vDraftGames.size() - 1;
+	}
+
+	return -2;
+}
+#endif
+
+#if defined BrokerTome || defined BrokerLotto || defined BrokerKing || defined BrokerDraft
 void broker::postChatEventMIS(std::string Value1)
 {
 	MISS;
