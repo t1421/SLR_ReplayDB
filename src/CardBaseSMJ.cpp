@@ -833,6 +833,12 @@ bool CardBaseSMJ::IMGtoQSL(int iCardID)
 
 #ifdef BrokerTome
 Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster, Tome_Game *BoosterSettings)
+#endif
+#ifdef BrokerDraft
+Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster)
+#endif
+
+#if defined BrokerTome || defined BrokerDraft 
 {
 	MISS;
 	
@@ -867,6 +873,7 @@ Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, std::vector<Tome_Boost
 			if (std::to_string(SMJMatrix[i]->vBoosters[j]) == iType) bCheck = true;
 		if (bCheck == false)continue;
 
+#ifdef BrokerTome
 		//No Dubicat CHeck
 		if (BoosterSettings->bNoDoubleBooster)
 		{
@@ -892,7 +899,7 @@ Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, std::vector<Tome_Boost
 		if (!BoosterSettings->bBoosterContentRarityUC && SMJMatrix[i]->rarity == 1)goto SkipCard;
 		if (!BoosterSettings->bBoosterContentRarityC && SMJMatrix[i]->rarity == 0)goto SkipCard;
 		if (!BoosterSettings->bBoosterContentRarityPromo && SMJMatrix[i]->promo == 1)goto SkipCard;
-
+#endif
 
 		if (SMJMatrix[i]->promo == 1)
 		{
@@ -1094,9 +1101,9 @@ Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, std::vector<Tome_Boost
 	MISE;
 	return Booster;
 }
+#endif
 
-
-
+#ifdef BrokerTome
 std::unique_ptr<SMJCard> CardBaseSMJ::Reforge(Tome_Booster* B)
 {
 	MISS;

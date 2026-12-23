@@ -82,6 +82,21 @@
     <ClCompile Include="..\src\WEB_Draft\WEB_Container_Draft.cpp">
       <Filter>Quelldateien\Draft</Filter>
     </ClCompile>
+    <ClCompile Include="..\src\WEB_Draft\WEB_Draft_Admin.cpp">
+      <Filter>Quelldateien\Draft</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\WEB_Draft\WEB_Draft_Leave.cpp">
+      <Filter>Quelldateien\Draft</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\WEB_Draft\WEB_Draft_Login.cpp">
+      <Filter>Quelldateien\Draft</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\WEB_Draft\WEB_Draft_Player.cpp">
+      <Filter>Quelldateien\Draft</Filter>
+    </ClCompile>
+    <ClCompile Include="..\src\WEB_Draft\WEB_Draft_Public.cpp">
+      <Filter>Quelldateien\Draft</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\incl\WEB\WEB_Main.h">
@@ -130,6 +145,21 @@
       <Filter>Headerdateien\Draft</Filter>
     </ClInclude>
     <ClInclude Include="..\incl\WEB_Draft\WEB_Container_Draft.h">
+      <Filter>Headerdateien\Draft</Filter>
+    </ClInclude>
+    <ClInclude Include="..\incl\WEB_Draft\WEB_Draft_Login.h">
+      <Filter>Headerdateien\Draft</Filter>
+    </ClInclude>
+    <ClInclude Include="..\incl\WEB_Draft\WEB_Draft_Admin.h">
+      <Filter>Headerdateien\Draft</Filter>
+    </ClInclude>
+    <ClInclude Include="..\incl\WEB_Draft\WEB_Draft_Leave.h">
+      <Filter>Headerdateien\Draft</Filter>
+    </ClInclude>
+    <ClInclude Include="..\incl\WEB_Draft\WEB_Draft_Player.h">
+      <Filter>Headerdateien\Draft</Filter>
+    </ClInclude>
+    <ClInclude Include="..\incl\WEB_Draft\WEB_Draft_Public.h">
       <Filter>Headerdateien\Draft</Filter>
     </ClInclude>
   </ItemGroup>

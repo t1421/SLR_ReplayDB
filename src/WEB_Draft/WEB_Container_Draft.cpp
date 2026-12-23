@@ -10,12 +10,13 @@
 
 #include "..\..\incl\WEB_Draft\WEB_Container_Draft.h"
 
-/*
-#include "..\..\incl\WEB_Tome\WEB_Tome_Admin.h"
-#include "..\..\incl\WEB_Tome\WEB_Tome_Login.h"
-#include "..\..\incl\WEB_Tome\WEB_Tome_Player.h"
-#include "..\..\incl\WEB_Tome\WEB_Tome_Leave.h"
-*/
+
+#include "..\..\incl\WEB_Draft\WEB_Draft_Admin.h"
+#include "..\..\incl\WEB_Draft\WEB_Draft_Login.h"
+#include "..\..\incl\WEB_Draft\WEB_Draft_Player.h"
+#include "..\..\incl\WEB_Draft\WEB_Draft_Leave.h"
+#include "..\..\incl\WEB_Draft\WEB_Draft_Public.h"
+
 #include "..\..\incl\WEB_Draft\Draft_Game.h"
 
 #include <Wt/WBootstrapTheme.h> 
@@ -34,13 +35,14 @@
 broker *(WEB_Container_Draft::Bro) = NULL;
 
 WEB_Container_Draft::WEB_Container_Draft(const Wt::WEnvironment& env)
-	: WApplication(env), BroGameID(-1)
+	: WApplication(env)
 {
 	MISS;
 	sParamGameID = sGetParam(env, "gameID");
 	sParamAdminID = sGetParam(env, "adminID");
 	sParamPlayerID = sGetParam(env, "playerID");
-	
+
+	DG = NULL;	
 	
 	MISD("#1");
 	auto bootstrapTheme = std::make_shared<Wt::WBootstrapTheme>();
@@ -78,45 +80,38 @@ WEB_Container_Draft::WEB_Container_Draft(const Wt::WEnvironment& env)
 	TempGrid->addWidget(std::unique_ptr<Wt::WWidget>(std::move(sToolbar)), 4, 0);	
 
 	MISD("#6");
-	/*
-	Admin  = new WEB_Tome_Admin(this);
-	Login  = new WEB_Tome_Login(this);
-	Player = new WEB_Tome_Player(this);
-	Public = new WEB_Tome_Public(this);
-	Leave = new WEB_Tome_Leave(this);
-	*/
+	
+	DLog = new WEB_Draft_Login(this);
+	DPub = new WEB_Draft_Public(this);
+	DPla = new WEB_Draft_Player(this);
+	DAdm = new WEB_Draft_Admin(this);
+	DLev = new WEB_Draft_Leave(this);
+	
 	
 	
 	MISD("#7");
-	/*
-	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Login",  *Login->cMain,  Login);
-	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Public", *Public->cMain, Public);
-	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Player", *Player->cMain, Player);
-	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Admin",  *Admin->cMain,  Admin);
-	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Leave", *Leave->cMain, Leave);
-	*/
+	
+	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Login",  *DLog->cMain, DLog);
+	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Public", *DPub->cMain, DPub);
+	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Player", *DPla->cMain, DPla);
+	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Admin",  *DAdm->cMain, DAdm);
+	WEB_Toolbar::ToolBarButton(WEB_Toolbar::bToolbar.size(), "Leave",  *DLev->cMain, DLev);
+	
 
 	MISD("#8");
 
-	/*
 	WEB_Toolbar::bDisable[0] = false;
 	WEB_Toolbar::bDisable[1] = true;
 	WEB_Toolbar::bDisable[2] = true;
 	WEB_Toolbar::bDisable[3] = true;
 	WEB_Toolbar::bDisable[4] = true;
-	*/
-	/*
-	WEB_Toolbar::sToolbar->setCurrentIndex(0);	
-	WEB_Toolbar::updateToolbar();*/
-	//if (Bro->L_getBOTRankMode(BOT4LIST) <10)WEB_Toolbar::sToolbar->setCurrentIndex(0); 
-	//WEB_Toolbar::updateToolbar();
 
-	
+	WEB_Toolbar::sToolbar->setCurrentIndex(0);	
+	WEB_Toolbar::updateToolbar();
+
 	MISD("#9");
-	/*
 	if(sParamGameID!="")
-		Login->Parameter(sParamGameID, sParamPlayerID, sParamAdminID);
-		*/
+		DLog->Parameter(sParamGameID, sParamPlayerID, sParamAdminID);
 	MISE;
 }
 
@@ -160,13 +155,13 @@ void WEB_Container_Draft::processChatEvent(const MISEvent& event)
 {
 	MISS;
 	MISD(event.Value1_ + ";" + event.Value2_ + ";" + event.Value3_ + ";" + event.Value4_);
-	if (BroGameID == -1)
+	if (DG == NULL)
 	{
 		MISEA("WTF");
 		return;
 	}
 
-	if (std::to_string(BroGameID) != event.Value1_)
+	if (DG->sGameID != event.Value1_)
 	{
 		MISEA("wrong game");
 		return;

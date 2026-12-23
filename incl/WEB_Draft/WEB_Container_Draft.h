@@ -8,12 +8,14 @@
 #include <Wt/WText.h>
 #include <Wt/WFileUpload.h>
 #include <Wt/WApplication.h>
-/*
-class WEB_Tome_Admin;
-class WEB_Tome_Login;
-class WEB_Tome_Player;
-class WEB_Tome_Leave;
-*/
+
+class WEB_Draft_Login;
+class WEB_Draft_Public; 
+class WEB_Draft_Player;
+class WEB_Draft_Admin;
+class WEB_Draft_Leave;
+
+
 #define Booster_Size_X 51
 #define Booster_Size_Y 60
 
@@ -24,13 +26,14 @@ class WEB_Container_Draft : public Wt::WApplication, public WEB_Server::Client, 
 
 {
 public:
-	/*
-	WEB_Tome_Admin  *Admin;
-	WEB_Tome_Login  *Login;
-	WEB_Tome_Player *Player;
-	WEB_Tome_Leave *Leave;
-	*/
-	int BroGameID;
+	WEB_Draft_Login* DLog;
+	WEB_Draft_Public* DPub;
+	WEB_Draft_Player* DPla;
+	WEB_Draft_Admin *DAdm;
+	WEB_Draft_Leave *DLev;
+		
+	//int BroGameID;
+	Draft_Game* DG;
 
 	std::string sParamGameID;
 	std::string sParamAdminID;

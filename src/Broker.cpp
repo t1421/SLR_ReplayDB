@@ -80,6 +80,11 @@
 #if defined BrokerDraft
 #include "..\incl\WEB_Draft\Draft_Game.h"
 #include "..\incl\WEB_Draft\WEB_Container_Draft.h"
+#include "..\incl\WEB_Draft\WEB_Draft_Login.h"
+#include "..\incl\WEB_Draft\WEB_Draft_Admin.h"
+#include "..\incl\WEB_Draft\WEB_Draft_Leave.h"
+#include "..\incl\WEB_Draft\WEB_Draft_Player.h"
+#include "..\incl\WEB_Draft\WEB_Draft_Public.h"
 #endif
 
 #if defined  BrokerChallonge
@@ -171,6 +176,11 @@ broker::broker()
 #if defined BrokerDraft
 	Draft_Game::learnBro(this);
 	WEB_Container_Draft::learnBro(this);
+	WEB_Draft_Login::learnBro(this);
+	WEB_Draft_Admin::learnBro(this);
+	WEB_Draft_Leave::learnBro(this);
+	WEB_Draft_Player::learnBro(this);
+	WEB_Draft_Public::learnBro(this);
 #endif
 
 #ifdef BrokerNormal || defined BrokerPVP || defined BrokerQuiz
@@ -547,19 +557,19 @@ int broker::getTomeGame(std::string sGameID)
 #endif
 
 #if defined BrokerDraft
-int broker::getDraftGame(std::string sGameID)
+Draft_Game* broker::getDraftGame(std::string sGameID)
 {
-	if (sGameID == "") return -1;
+	if (sGameID == "") return NULL;
 	for (unsigned int iTemp = 0; iTemp < vDraftGames.size(); iTemp++)
-		if (vDraftGames[iTemp]->sGameID == sGameID) return iTemp;
+		if (vDraftGames[iTemp]->sGameID == sGameID) return vDraftGames[iTemp];
 	Draft_Game* dg = new Draft_Game(sGameID);
 	if (dg->sGameID == sGameID || sGameID == "NEW")
 	{
 		vDraftGames.push_back(dg);
-		return vDraftGames.size() - 1;
+		return vDraftGames[vDraftGames.size() - 1];
 	}
 
-	return -2;
+	return NULL;
 }
 #endif
 

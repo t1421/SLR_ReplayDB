@@ -55,6 +55,11 @@ public:
 
 #ifdef BrokerTome
 	Tome_Booster* OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster, Tome_Game* BoosterSettings);
+#endif
+#ifdef BrokerDraft
+		Tome_Booster* OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster);
+#endif
+#ifdef BrokerTome
 	std::unique_ptr<SMJCard> Reforge(Tome_Booster* B);
 	std::vector<std::shared_ptr<SMJCard>> DeckCodeToCardVector(std::string sDeckCode);
 #endif
@@ -62,6 +67,7 @@ public:
 #if defined BrokerLotto
 	std::string GetLottoImg(std::string cardNameSimple, unsigned int iColor);
 #endif
+
 #ifndef noSMJImages
 	void DownloadImage(unsigned short CardID, unsigned char Upgrade, unsigned char Charges, SMJPicType _Type);
 
@@ -72,8 +78,7 @@ public:
 	void AllIMGBigSW();
 	void AllIMGSmall();
 	void AllIMGImgOnly();
-	void AllIMGSimpel();
-	
+	void AllIMGSimpel();	
 #endif
 	
 #ifndef noSQL

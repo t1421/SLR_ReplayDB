@@ -10,7 +10,7 @@
 #include <fstream>
 #include <random>
 
-#define CurrentDraftVersion 31
+#define CurrentDraftVersion 1
 
 bool compareCardColour(const std::unique_ptr<SMJCard>& a, const std::unique_ptr<SMJCard>& b) {
 	if (a->color == b->color) return a->cardId < b->cardId;
@@ -52,7 +52,7 @@ bool Draft_Game::bNewGame()
 	{
 		if (ifFile.good()) ifFile.close();
 		sGameID = std::to_string(distr(gen));
-		sName = Bro->L->sTOME_SAVE_PATH + sGameID;
+		sName = Bro->L->sDRAFT_SAVE_PATH + sGameID;
 		ifFile.open(sName.c_str(), std::ios::binary);
 	} while (ifFile.good());
 
@@ -83,6 +83,8 @@ bool Draft_Game::bLoadGame(std::string _sGameID)
 		MISD("good");
 		bHasGame = true;
 
+		BoostersSettings.clear(); // Use values from save
+
 		while (getline(ifFile, line))
 		{
 			
@@ -96,24 +98,42 @@ bool Draft_Game::bLoadGame(std::string _sGameID)
 
 			if (INI_Value_Check(line, "AmountCardsFromBoosterForPlayer"))iAmountCardsFromBoosterForPlayer = atoi(line.c_str());
 			if (INI_Value_Check(line, "AmountCardsFromBoosterBeforBurn"))iAmountCardsFromBoosterBeforBurn = atoi(line.c_str());
-			if (INI_Value_Check(line, "AmountBoostersForPlayers"))iAmountBoostersForPlayers = atoi(line.c_str());
+			if (INI_Value_Check(line, "StartDraft"))bStartDraft = atoi(line.c_str());
+			//if (INI_Value_Check(line, "AmountBoostersForPlayers"))iAmountBoostersForPlayers = atoi(line.c_str());
+
+			//Booster Settings
+			if (INI_Value_Check(line, "BS"))			
+				BoostersSettings.push_back(std::make_pair(entry(line, 0), atoi(entry(line, 1).c_str())));
+			
 
 			//Player
-			if (INI_Value_Check(line, "P"))
-			{
-				vPlayer.push_back(new Player(atoi(entry(line, 0).c_str()), entry(line, 1)));				
-			}
+			if (INI_Value_Check(line, "P"))			
+				vPlayer.push_back(new Player(atoi(entry(line, 0).c_str()), entry(line, 1)));							
 
-			//Booster
-			/*
+			//Booster head
 			if (INI_Value_Check(line, "B"))
+				vBoosters.push_back(new Tome_Booster(entry(line, 0), atoi(entry(line, 1).c_str())));
+			//Booster Cards
+			if (INI_Value_Check(line, "BC"))
 			{
 				iCountSemi = 0;
-				for (char character : line) 
-					if (character == ';') 
-						iCountSemi++;			
-			}*/
-			
+				for (char character : line)
+					if (character == ';')
+						iCountSemi++;
+				for (unsigned int i = 0; i < iCountSemi; i++)
+					vBoosters[vBoosters.size() - 1]->vCards.push_back(std::make_unique<SMJCard>(*Bro->J->GetSMJCard(atoi(entry(line, i).c_str()))));
+			}
+			//Booster Cards Player
+			if (INI_Value_Check(line, "BCP"))
+			{
+				iCountSemi = 0;
+				for (char character : line)
+					if (character == ';')
+						iCountSemi++;
+				for (unsigned int i = 0; i < iCountSemi; i++)
+					vBoosters[vBoosters.size() - 1]->vCards[i]->PlayerID = atoi(entry(line, i).c_str());
+			}
+
 			ifFile.clear();
 		}
 		ifFile.close();		
@@ -152,7 +172,7 @@ void Draft_Game::Init()
 {
 	MISS;
 
-	iVersion = 0;
+	iVersion = CurrentDraftVersion;
 	bHasGame = false;
 
 	sGameID = "";
@@ -160,7 +180,10 @@ void Draft_Game::Init()
 
 	iAmountCardsFromBoosterForPlayer = 1;
 	iAmountCardsFromBoosterBeforBurn = 8;
-	iAmountBoostersForPlayers        = 0;
+	bStartDraft = false;
+	//iAmountBoostersForPlayers        = 0;
+	for (auto B : Bro->J->EnumBoosters)	
+		BoostersSettings.push_back(std::make_pair(B.first,0)); 	
 
 	vPlayer.clear();
 	vBoosters.clear();
@@ -178,7 +201,7 @@ bool Draft_Game::bSaveGame()
 		return false;
 	}
 	std::string line;
-	std::string sName = Bro->L->sTOME_SAVE_PATH + sGameID;
+	std::string sName = Bro->L->sDRAFT_SAVE_PATH + sGameID;
 
 	std::ofstream ofFile;
 	ofFile.open(sName.c_str(), std::ios::binary);
@@ -193,16 +216,27 @@ bool Draft_Game::bSaveGame()
 
 		ofFile << "AmountCardsFromBoosterForPlayer="<< iAmountCardsFromBoosterForPlayer << "\n";
 		ofFile << "AmountCardsFromBoosterBeforBurn=" << iAmountCardsFromBoosterBeforBurn << "\n";
-		ofFile << "AmountBoostersForPlayers=" << iAmountBoostersForPlayers << "\n";
+		ofFile << "StartDraft=" << bStartDraft << "\n";
+		//ofFile << "AmountBoostersForPlayers=" << iAmountBoostersForPlayers << "\n";
 		
-		for (unsigned int i = 0; i < vPlayer.size(); i++)
+		for (auto B : BoostersSettings)
+			ofFile << "BS=" << B.first << ";" << B.second << ";\n";
+
+		for (auto P : vPlayer)
 		{
-			ofFile << "P=" << vPlayer[i]->PlayerID
-				<< ";" << vPlayer[i]->Name << ";";			
+			ofFile << "P=" << P->PlayerID << ";" << P->Name << ";\n";			
 		}
 
-		//TO DO BOOSER
-		//ofFile << "B=" << vPlayer[i]->PlayerID
+		for (auto B: vBoosters)
+		{
+			ofFile << "B=" << B->sType << ";" << B->iLfdnr<<"\n";
+			ofFile << "BC=";
+			for (auto C : B->vCards)ofFile << C->cardId << ";";
+			ofFile << "\n";
+			ofFile << "BCP=";
+			for (auto C : B->vCards)ofFile << C->PlayerID << ";";
+			ofFile << "\n";
+		}
 
 		ofFile.close();
 	}

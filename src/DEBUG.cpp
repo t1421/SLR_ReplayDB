@@ -98,8 +98,13 @@ DEBUG::DEBUG(std::string sLogName, bool _bGUI, bool _bFile, bool _bFilter)
 		Fill_DBArray("WEB_King_Player", "*", "*", "true");
 		Fill_DBArray("WEB_King_Game", "*", "*", "true");
 
-		Fill_DBArray("WEB_Container_Draft", "*", "*", "true");
-		Fill_DBArray("WEB_Draft_Game", "*", "*", "true");
+		Fill_DBArray("WEB_Container_Draft", "*", "*", "true");		
+		Fill_DBArray("WEB_Draft_Login", "*", "*", "true");
+		Fill_DBArray("WEB_Draft_Admin", "*", "*", "true");
+		Fill_DBArray("WEB_Draft_Leave", "*", "*", "true");
+		Fill_DBArray("WEB_Draft_Player", "*", "*", "true");
+		Fill_DBArray("WEB_Draft_Public", "*", "*", "true");
+		Fill_DBArray("Draft_Game", "*", "*", "true");
 
 
 		Fill_DBArray("CardBaseSMJ", "OpenBooster", "*", "false");

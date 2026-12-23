@@ -131,7 +131,7 @@ public:
 
 #if defined BrokerDraft
 	std::vector <Draft_Game*> vDraftGames;
-	int getDraftGame(std::string sGameID);
+	Draft_Game* getDraftGame(std::string sGameID);
 #endif
 
 #if defined BrokerLotto

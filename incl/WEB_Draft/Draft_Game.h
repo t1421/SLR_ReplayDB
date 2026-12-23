@@ -18,10 +18,12 @@ public:
 
 	unsigned int iAmountCardsFromBoosterForPlayer;
 	unsigned int iAmountCardsFromBoosterBeforBurn;
-	unsigned int iAmountBoostersForPlayers;
+	bool bStartDraft;
+	//unsigned int iAmountBoostersForPlayers;
 
 	std::vector <Player*> vPlayer;
 	std::vector <Tome_Booster*> vBoosters;
+	std::vector<std::pair<std::string, unsigned int>> BoostersSettings;
 
 	Draft_Game();
 	Draft_Game(std::string _sGameID);

@@ -154,12 +154,14 @@ struct SMJCard {
 	char affinity;
 	char rarity;
 	char promo;
-	std::vector <int> vBoosters;
-	int reforged;
+	std::vector <int> vBoosters;	
 	unsigned char movementType;
 	unsigned char edition;
 
-	SMJCard():reforged(0){};
+	int reforged;
+	long long PlayerID;
+
+	SMJCard():reforged(0), PlayerID(-1){};
 	SMJCard(unsigned short _cardId) :cardId(_cardId), reforged(0) {};
 };
 
@@ -170,6 +172,7 @@ struct Tome_Booster
 	//std::vector <SMJCard*> vCards;
 	std::vector<std::shared_ptr<SMJCard>> vCards;
 	Tome_Booster(std::string _sType) :sType(_sType) {};
+	Tome_Booster(std::string _sType, unsigned int _iLfdnr) :sType(_sType), iLfdnr(_iLfdnr){};
 	unsigned int iLfdnr;
 	/*
 	~Tome_Booster() {
