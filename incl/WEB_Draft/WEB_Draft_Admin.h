@@ -20,9 +20,9 @@ public:
 	Wt::WTable* wtTabellePlayer;
 	Wt::WTable* wtTabelleDraftBooster;
 
-	Wt::WLineEdit* wlAmountCardsFromBoosterForPlayer;
-	Wt::WLineEdit* wlAmountCardsFromBoosterBeforBurn;
-	//Wt::WCheckBox* wcStartDraft;
+	Wt::WComboBox* wcAmountCardsFromBoosterForPlayer;
+	Wt::WComboBox* wcAmountCardsFromBoosterBeforBurn;
+	Wt::WCheckBox* wcStartDraft;
 	//Wt::WLineEdit* wlAmountBoostersForPlayers;
 
 		
@@ -33,7 +33,6 @@ public:
 	Wt::WPushButton *wbSave;
 	Wt::WPushButton	*wbAddPlayer;
 	Wt::WPushButton* wbGenerateBoosters;
-	Wt::WPushButton* wbStartDraft;
 
 	//Wt::WFileUpload  *wfuDropZone;
 	//Wt::WTable *wtReplayResultCard;
@@ -50,6 +49,7 @@ private:
 	void FixAndSaveBoosterSettings();
 	void FixAndSaveDraftBooster();
 	void CreateBoosters();	
+	void UpdateCombo();
 	std::vector<Draft_Player_Struct*> Tabel_Player;
 	std::vector<Draft_BoosterSettings_Struct*> Tabel_BoosterSettings;
 };

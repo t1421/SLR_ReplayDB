@@ -112,7 +112,7 @@ bool Draft_Game::bLoadGame(std::string _sGameID)
 
 			//Booster head
 			if (INI_Value_Check(line, "B"))
-				vBoosters.push_back(new Tome_Booster(entry(line, 0), atoi(entry(line, 1).c_str())));
+				vBoosters.push_back(new Tome_Booster(entry(line, 0), atoi(entry(line, 1).c_str()), atoi(entry(line, 2).c_str()), atoi(entry(line, 3).c_str())));
 			//Booster Cards
 			if (INI_Value_Check(line, "BC"))
 			{
@@ -229,7 +229,7 @@ bool Draft_Game::bSaveGame()
 
 		for (auto B: vBoosters)
 		{
-			ofFile << "B=" << B->sType << ";" << B->iLfdnr<<"\n";
+			ofFile << "B=" << B->sType << ";" << B->iLfdnr << ";" << B->FirstDraftPlayer << ";" << B->NextDraftPullPlayer <<"\n";
 			ofFile << "BC=";
 			for (auto C : B->vCards)ofFile << C->cardId << ";";
 			ofFile << "\n";

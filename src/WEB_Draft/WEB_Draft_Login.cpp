@@ -220,6 +220,7 @@ void WEB_Draft_Login::JoinPlayer()
 	}
 
 	wtStatus->setText("OK");
+	Con->sParamPlayerID = WSTRINGtoSTRING(wlUserID->text());
 	Con->WEB_Toolbar::bDisable[2] = false; //Player
 	Con->WEB_Toolbar::bDisable[1] = false; //Public
 	Con->WEB_Toolbar::bDisable[4] = false; //Leave

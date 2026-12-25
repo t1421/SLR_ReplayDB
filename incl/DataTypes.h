@@ -172,8 +172,11 @@ struct Tome_Booster
 	//std::vector <SMJCard*> vCards;
 	std::vector<std::shared_ptr<SMJCard>> vCards;
 	Tome_Booster(std::string _sType) :sType(_sType) {};
-	Tome_Booster(std::string _sType, unsigned int _iLfdnr) :sType(_sType), iLfdnr(_iLfdnr){};
+	Tome_Booster(std::string _sType, unsigned int _iLfdnr, long long _FirstDraftPlayer, long long _NextDraftPullPlayer) :
+		sType(_sType), iLfdnr(_iLfdnr), FirstDraftPlayer(_FirstDraftPlayer), NextDraftPullPlayer(_NextDraftPullPlayer){};
 	unsigned int iLfdnr;
+	long long FirstDraftPlayer;
+	long long NextDraftPullPlayer;
 	/*
 	~Tome_Booster() {
 		for (auto card : vCards) {

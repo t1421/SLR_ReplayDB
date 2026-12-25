@@ -11,10 +11,9 @@ class WEB_Draft_Player : public WebRefresh
 public:
 
 	WEB_Draft_Player(WEB_Container_Draft*Con_);
+	Wt::WTable* wtInfos;
 	Wt::WTable *wtBooster;
 	Wt::WTable *wtCards;
-	//Wt::WTable *wtHistory;
-	//Wt::WTable* wtReforge;
 	Wt::WTable* wtFilter;
 	Wt::WLineEdit *wlFilter;
 	Wt::WLineEdit* wlDeckCode;
@@ -34,6 +33,7 @@ public:
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
 	void WRefresh();
+	void RefreshInfos();
 	//void UpdateReforgeBoosterTabelle();
 	//void UpdateReforgeOverview();
 private:
