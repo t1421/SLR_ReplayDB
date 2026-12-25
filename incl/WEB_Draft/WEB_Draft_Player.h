@@ -18,26 +18,21 @@ public:
 	Wt::WLineEdit *wlFilter;
 	Wt::WLineEdit* wlDeckCode;
 	Wt::WLineEdit* wlDeckCodeReturn;
-	//Wt::WPushButton* wbReforge;
 
 	Wt::WText *wtGameID;
 	Wt::WText *wtPlayerID;
 
 	Wt::WAnchor *waLink;
 
-	//Wt::WFileUpload  *wfuDropZone;	
-	//Wt::WText		 *wtStatus;
-	//WEB_Analyser* WA;
-
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
 	void WRefresh();
-	void RefreshInfos();
-	//void UpdateReforgeBoosterTabelle();
-	//void UpdateReforgeOverview();
 private:
 	WEB_Container_Draft*Con;
+
+	void RefreshInfos();
+	void RefreshBooster();
 };
 
 

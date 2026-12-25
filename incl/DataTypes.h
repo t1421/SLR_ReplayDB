@@ -44,7 +44,11 @@ struct Player {
 	unsigned char Type;
 	//unsigned char Cards;
 	unsigned short CardsTotal;
+#if defined BrokerDraft
+	std::vector<std::shared_ptr<SMJCard>> Deck;
+#else
 	std::vector <Card*> Deck;
+#endif
 #if defined BrokerTome || defined BrokerWeb || defined BrokerLotto
 	Wt::WCheckBox *wcBox;
 	unsigned int iActionCount;

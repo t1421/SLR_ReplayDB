@@ -19,7 +19,7 @@ public:
 	Wt::WLineEdit   *wlUserID;
 	Wt::WPushButton	*wbJoin;
 	Wt::WPushButton	*wbNewGame;
-	//Wt::WRadioButton *wrType[3];
+
 	std::shared_ptr<Wt::WButtonGroup> gbJoinMode;
 		
 	static broker* Bro;

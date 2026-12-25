@@ -1,9 +1,5 @@
 #define DF_Debug
 
-
-//Disabel all options wenn event gestartet
-
-
 #include "..\..\incl\Broker.h"
 #include "..\..\incl\Replay.h" 
 #include "..\..\incl\CardBaseSMJ.h"
@@ -12,8 +8,6 @@
 #include "..\..\incl\WEB_Draft\WEB_Draft_Admin.h"
 #include "..\..\incl\WEB_Draft\WEB_Container_Draft.h"
 #include "..\..\incl\WEB_Draft\Draft_Game.h"
-
-//#include "..\..\incl\WEB_Analyser\WEB_Analyser.h"
 
 #include <Wt/WContainerWidget.h>
 #include <Wt/WTable.h>
@@ -29,9 +23,7 @@
 #include <Wt/WRadioButton.h>
 #include <Wt/WComboBox.h>
 
-
 broker *(WEB_Draft_Admin::Bro) = NULL;
-
 
 struct Draft_Player_Struct
 {
@@ -87,16 +79,7 @@ struct Draft_BoosterSettings_Struct
 WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 {
 	MISS;
-	/*
-	auto bindCheckBox = [=](Wt::WCheckBox* cb, bool Draft_Game::* member) {
-		cb->clicked().connect([=]() {
-			Con->DG->*member = cb->isChecked();
-			Con->DG->bSaveGame();
-			WRefresh();
-			Bro->postChatEventMIS(Con->DG->sGameID, "global");
-			});
-		};
-	*/
+	
 	cMain = new Wt::WContainerWidget();
 	waLink = new Wt::WAnchor();
 	waLink->setText("<h5> Your Admin Link </h5>");
@@ -152,11 +135,7 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbGenerateBoosters)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbSave)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelleDraftBooster)));
-	
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wfuDropZone)));
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtStatus)));
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtReplayResultCard)));
-	
+		
 	MISD("#3");
 	wcAmountCardsFromBoosterForPlayer->addItem("1");
 	wcAmountCardsFromBoosterForPlayer->addItem("2");
@@ -167,39 +146,22 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	wcAmountCardsFromBoosterForPlayer->addItem("7");
 	wcAmountCardsFromBoosterForPlayer->addItem("8");
 
-
-
 	MISD("#4");
-	//bindCheckBox(wcStartDraft, &Draft_Game::bStartDraft);
 
-	wbSave->clicked().connect(std::bind([=]() {
-		//FixAndSavePlayer();
-		//FixAndSaveBoosterSettings();		
+	wbSave->clicked().connect(std::bind([=]() {	
 		WRefresh();
 		Con->DG->bSaveGame();
-		Bro->postChatEventMIS(Con->DG->sGameID, "BoosterSettings");
-		Bro->postChatEventMIS(Con->DG->sGameID, "player");
-		//WRefresh(); //Part of comet send????
 		}));
 	wbAddPlayer->clicked().connect(std::bind([=]() {
 		Con->DG->AddPlayer();
-		//FixAndSavePlayer();
-		//FixAndSaveBoosterSettings();
 		WRefresh();
 		Con->DG->bSaveGame();
-		Bro->postChatEventMIS(Con->DG->sGameID, "BoosterSettings");
-		Bro->postChatEventMIS(Con->DG->sGameID, "player");
-		WRefresh(); //Part of comet send????
 	}));
 	wbGenerateBoosters->clicked().connect(std::bind([=]() {
 		CreateBoosters();
-		//FixAndSaveDraftBooster();
 		WRefresh();
 		Con->DG->bSaveGame();
-		Bro->postChatEventMIS(Con->DG->sGameID, "DraftBooster");
-		//WRefresh(); //Part of comet send????
 		}));
-
 	wcAmountCardsFromBoosterForPlayer->changed().connect(std::bind([=]() {
 		Con->DG->iAmountCardsFromBoosterForPlayer = atoi(WSTRINGtoSTRING(wcAmountCardsFromBoosterForPlayer->currentText()).c_str());
 		UpdateCombo();
@@ -212,84 +174,13 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	
 
 	MISD("#4");
-	/*
-	unsigned int iCol = 0;
-	wtTabelle->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Multi Add"))));
-	wtTabelle->elementAt(1, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Multi Rem"))));
-	wtTabelle->elementAt(0, iCol)->setColumnSpan(2);
-	wtTabelle->elementAt(1, iCol)->setColumnSpan(2);
-
-	wtTabelle->elementAt(2, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("PlayerID"))));	
-	wtTabelle->elementAt(2, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Player Name"))));
-	*/
-
-	/*
-	for (unsigned int i = 0; i < Bro->J->EnumBoosters.size(); i++)
-	{
-		MISD(Bro->J->EnumBoosters[i].first);
-		Tabel_Booster.push_back(new Draft_Booster_Struct(
-			wtTabelleBooster->insertColumn(wtTabelleBooster->columnCount()),
-			Bro->J->EnumBoosters[i].first, 
-			Bro->L->sBOOSTER_PATH));
-		MISD(i);		
-	}
-	*/
-
-	MISD("#44");
+	
 	unsigned int iCol = 0;
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("PlayerID"))));
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("PlayerName"))));
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Delete"))));
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Mesage"))));
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Link"))));
-
-	MISD("#4");
-
-	//wtTabelle->columnAt(1)->setWidth(160);
-
-	MISD("#5");
-	/*
-	wfuDropZone->setFilters(".pmv");
-
-	wfuDropZone->changed().connect([=]
-	{
-		MISD("#changed");
-		wfuDropZone->upload();
-		wtStatus->setText("New File \n");
-	});
-	wfuDropZone->fileTooLarge().connect([=]
-	{
-		MISD("#fileTooLarge");
-		wtStatus->setText("File is too large. \n");
-	});
-
-	wfuDropZone->uploaded().connect([=]
-	{
-		if (Con->BroGameID == -1)
-		{
-			MISEA("WTF !!!");
-			return;
-		}
-		
-		MISD("#uploaded");
-		wtStatus->setText("Upload done \n");
-		wtReplayResultCard->clear();
-
-		if (WA->NewReplay(WSTRINGtoSTRING(wfuDropZone->spoolFileName())))
-		{
-			switch (WA->TomeAnalyser(wtReplayResultCard, Con->BroGameID))
-			{
-			case 0: wtStatus->setText("<h3 style='color:Green;'>All OK</h3>");	
-				break;
-			case 1: wtStatus->setText("<h3 style='color:Tomato;'>Error: Could not match Players</h3>");
-				break;
-			case 2: wtStatus->setText("<h3 style='color:Tomato;'>Error: A not allowed Card was player</h3>");
-				break;
-			}	
-		}
-		else wtStatus->setText("<h4> An error has occurred </h4> <h4> You may want to contact Ultralord </h4> \n");	
-	});
-	*/
 
 	MISE;
 }
@@ -304,9 +195,6 @@ void WEB_Draft_Admin::WRefresh()
 		return;
 	}
 
-	//unsigned int iCol = 0;
-	//std::vector<std::pair<std::string, std::string>> EnumBoosters = Bro->J_GetEnum("EnumBoosters");
-	//std::vector<WEB_Tome_Player *> Tabel_Player;
 	MISD("#1");
 	wtGameID->setText("<h4> Game ID: " + Con->DG->sGameID + "</h4>");
 	wtAdminID->setText("<h4> Admin ID: " + Con->DG->sAdminID + "</h4>");
@@ -331,13 +219,10 @@ void WEB_Draft_Admin::WRefresh()
 	bool bBoosterOK = true;
 	unsigned int iBoosterCount;
 	for (unsigned int i = 0; i < Con->DG->BoostersSettings.size() && bBoosterOK && Con->DG->vPlayer.size()>0; i++)
-	{
-		//MISD(Con->DG->BoostersSettings[i].first);
-		//MISD(Con->DG->BoostersSettings[i].second);
+	{		
 		iBoosterCount = 0;
 		for (auto B : Con->DG->vBoosters)
 			if (B->sType == Con->DG->BoostersSettings[i].first)iBoosterCount++;
-		//MISD(iBoosterCount);
 
 		bBoosterOK = iBoosterCount / Con->DG->vPlayer.size() == Con->DG->BoostersSettings[i].second;
 	}
@@ -346,10 +231,8 @@ void WEB_Draft_Admin::WRefresh()
 
 	if (Con->DG->bStartDraft)
 	{
-		//IF Pulled CARDS > 0
 		wcAmountCardsFromBoosterForPlayer->disable();
 		wcAmountCardsFromBoosterBeforBurn->disable();
-		//wbAddPlayer->disable();
 		wcStartDraft->disable();
 	}
 
@@ -487,12 +370,7 @@ void WEB_Draft_Admin::CreateBoosters()
 	for (auto P : Con->DG->vPlayer)
 	{
 		for (auto BS : Con->DG->BoostersSettings)
-		{
-			//MISD("#############");
-			//MISD("vBoosters:" + std::to_string(Con->DG->vBoosters.size()));
-			//MISD("BS.first" + BS.first);
-			//MISD("BS.second" + std::to_string(BS.second));
-
+		{			
 			iFounds = 0;
 			for (std::vector<Tome_Booster*>::iterator it = Con->DG->vBoosters.begin(); it != Con->DG->vBoosters.end();)
 			{
@@ -584,30 +462,10 @@ void WEB_Draft_Admin::UpdateCombo()
 	std::string sOldValue = WSTRINGtoSTRING(wcAmountCardsFromBoosterBeforBurn->currentText());
 
 	wcAmountCardsFromBoosterBeforBurn->clear();
-	switch (atoi(WSTRINGtoSTRING(wcAmountCardsFromBoosterForPlayer->currentText()).c_str()))
-	{
-	case 1:
-		wcAmountCardsFromBoosterBeforBurn->addItem("1");
-		wcAmountCardsFromBoosterBeforBurn->addItem("3");
-		wcAmountCardsFromBoosterBeforBurn->addItem("5");
-		wcAmountCardsFromBoosterBeforBurn->addItem("7");
-	case 2:
-		wcAmountCardsFromBoosterBeforBurn->addItem("2");
-		wcAmountCardsFromBoosterBeforBurn->addItem("6");
-	case 4:
-		wcAmountCardsFromBoosterBeforBurn->addItem("4");
-	case 8:
-		wcAmountCardsFromBoosterBeforBurn->addItem("8");
-		break;
-	case 3:
-		wcAmountCardsFromBoosterBeforBurn->addItem("3");
-	case 6:
-		wcAmountCardsFromBoosterBeforBurn->addItem("6");
-		break;
-	case 5:
-	case 7:
-		wcAmountCardsFromBoosterBeforBurn->addItem(wcAmountCardsFromBoosterForPlayer->currentText());
-	}
+	for(unsigned int i = 1; i <= 8; i++)
+		if(i % atoi(WSTRINGtoSTRING(wcAmountCardsFromBoosterForPlayer->currentText()).c_str()) == 0)
+			wcAmountCardsFromBoosterBeforBurn->addItem(std::to_string(i));
+	
 	if(wcAmountCardsFromBoosterBeforBurn->findText(sOldValue) == -1)wcAmountCardsFromBoosterBeforBurn->setCurrentIndex(wcAmountCardsFromBoosterBeforBurn->count());
 	else wcAmountCardsFromBoosterBeforBurn->setCurrentIndex(wcAmountCardsFromBoosterBeforBurn->findText(sOldValue));
 

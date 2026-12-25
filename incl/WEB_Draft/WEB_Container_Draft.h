@@ -31,8 +31,7 @@ public:
 	WEB_Draft_Player* DPla;
 	WEB_Draft_Admin *DAdm;
 	WEB_Draft_Leave *DLev;
-		
-	//int BroGameID;
+
 	Draft_Game* DG;
 
 	std::string sParamGameID;
@@ -43,12 +42,6 @@ public:
 	void connect();
 	void disconnect();
 	void processChatEvent(const MISEvent& event);
-
-	//void DrawBooster(Wt::WTable *wtTabelle, std::vector <Tome_Booster*> vAllBoosters, unsigned int iSrc);
-	//void DrawCard(Wt::WTable* wtTabelle, std::vector<std::unique_ptr<SMJCard>>& vAllCards);
-	//std::string BoosterToFilter(std::vector <Tome_Booster*> vAllBoosters, unsigned int iSrc);
-	//std::string getPlayerID();
-	
 
 	//----------------------------------------------------------------
 
@@ -61,14 +54,9 @@ public:
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
-
 private:
-
 	Wt::WContainerWidget *GlobaelContainer;
 	Wt::WAnchor *waLink;
-	//std::string sGetParam(const Wt::WEnvironment& env, std::string sParam);
-	
-
 };
 
 #endif // WEB_CONTAINER_TOME_H

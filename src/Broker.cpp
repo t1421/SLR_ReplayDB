@@ -14,7 +14,7 @@
 #include "..\incl\Stream.h" 
 #endif
 
-#if defined BrokerTome || defined BrokerNormal || defined BrokerWeb || defined BrokerLotto || defined BrokerPVP || defined BrokerKing || defined BrokerDraft
+#if defined BrokerTome || defined BrokerNormal || defined BrokerWeb || defined BrokerLotto || defined BrokerPVP || defined BrokerKing 
 #include "..\incl\Replay.h" 
 #include "..\incl\Reader.h" 
 #include "..\incl\Thread_MIS.h" 
@@ -25,8 +25,9 @@
 
 #include "..\incl\WEB\WEB_Main.h"
 #include "..\incl\WEB\WEB_Server.h"
-
+#ifndef BrokerDraft
 #include "..\incl\WEB_Analyser\WEB_Analyser.h"
+#endif
 #endif
 
 #if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerDraft
@@ -125,7 +126,7 @@ broker::broker()
 	S = NULL;
 #endif
 
-#if defined BrokerNormal || defined BrokerWeb || defined BrokerTome || defined BrokerLotto  || defined BrokerPVP || defined BrokerKing || defined BrokerDraft
+#if defined BrokerNormal || defined BrokerWeb || defined BrokerTome || defined BrokerLotto  || defined BrokerPVP || defined BrokerKing 
 	Replay::learnBro(this);
 	Reader::learnBro(this);
 	Thread_MIS::learnBro(this);
@@ -134,8 +135,9 @@ broker::broker()
 #if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerKing || defined BrokerDraft
 	WEB_Main::learnBro(this);
 	WEB_Server::learnBro(this);
+#ifndef BrokerDraft
 	WEB_Analyser::learnBro(this);
-
+#endif
 	W = NULL;
 #endif
 

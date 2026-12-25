@@ -200,13 +200,11 @@ void WEB_Draft_Player::WRefresh()
 	waLink->setLink(Wt::WLink(sLink.str()));
 
 	
-
-	
-	wtBooster->clear();
 	wtCards->clear();
 	
 	MISD("#1");
 	RefreshInfos();
+	RefreshBooster();
 	
 	MISD("#2");
 
@@ -251,6 +249,58 @@ void WEB_Draft_Player::RefreshInfos()
 	wtInfos->elementAt(3, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iWaitingPicks)))));
 	wtInfos->elementAt(4, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Con->DG->vBoosters.size() / Con->DG->vPlayer.size() * Con->DG->iAmountCardsFromBoosterBeforBurn / Con->DG->iAmountCardsFromBoosterForPlayer)))));
 	wtInfos->elementAt(5, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Con->DG->vBoosters.size() / Con->DG->vPlayer.size() * Con->DG->iAmountCardsFromBoosterBeforBurn)))));
+
+	MISE;
+}
+
+void WEB_Draft_Player::RefreshBooster()
+{
+	MISS;
+	unsigned int iCol = 0;
+	wtBooster->clear();
+
+	for (auto B : Con->DG->vBoosters)if (B->NextDraftPullPlayer == atoi(Con->sParamPlayerID.c_str()))
+	{
+		for (auto C : B->vCards)
+		{
+			//If already pulled by a player the hide
+			if (C->PlayerID != -1)
+			{
+				wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+					DrawImg(Bro->J->GetImage(
+						0,
+						3,
+						3,
+						Big,
+						false),
+						Card_Size_X, Card_Size_Y
+					))));
+				wtBooster->moveColumn(iCol, 0);
+			}
+			else
+			{
+				wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+					DrawImg(Bro->J->GetImage(
+						C->cardId,
+						3,
+						3,
+						Big,
+						false),
+						Card_Size_X, Card_Size_Y
+					))));
+				dynamic_cast<Wt::WImage*>(wtBooster->elementAt(0, iCol)->widget(0))->clicked().connect(std::bind( [=]() {
+					
+					//Return = 0 Local refresh
+					//return = 1 last card from booster
+					//return = 2 Booster gost to next player
+					Con->DG->Pull(B->NextDraftPullPlayer, B, C);
+					RefreshBooster();
+					}));
+			}			
+			iCol++;
+		}
+		break;
+	}
 
 	MISE;
 }

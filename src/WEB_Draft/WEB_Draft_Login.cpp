@@ -127,15 +127,12 @@ WEB_Draft_Login::WEB_Draft_Login(WEB_Container_Draft *Con_): Con(Con_)
 
 		Con->WRefresh();
 		Con->updateFrame();
-		//WRefresh();
 	}));
 
 	gbJoinMode->checkedChanged().connect(std::bind([=](Wt::WRadioButton *selection) {
 		wlUserID->setDisabled(gbJoinMode->selectedButtonIndex() == 0);
 	}, std::placeholders::_1));
 		
-	//WRefresh();
-
 	MISE;
 }
 
@@ -237,7 +234,7 @@ void WEB_Draft_Login::JoinAdmin()
 {
 	MISS;
 	Con->DG = Bro->getDraftGame(WSTRINGtoSTRING(wlGameID->text()));
-	//MISD(Con->BroGameID);
+
 	if (Con->DG == NULL || wlGameID->text() == "")
 	{
 		wtStatus->setText("Wrong Game ID");

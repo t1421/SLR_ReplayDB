@@ -3,10 +3,7 @@
 
 #include "..\WEB\WEB_Utility.h"
 
-#include <Wt/WFileUpload.h>
-
 class WEB_Container_Draft;
-//class WEB_Analyser;
 struct Draft_Player_Struct;
 struct Draft_BoosterSettings_Struct;
 
@@ -23,8 +20,6 @@ public:
 	Wt::WComboBox* wcAmountCardsFromBoosterForPlayer;
 	Wt::WComboBox* wcAmountCardsFromBoosterBeforBurn;
 	Wt::WCheckBox* wcStartDraft;
-	//Wt::WLineEdit* wlAmountBoostersForPlayers;
-
 		
 	Wt::WText *wtGameID;
 	Wt::WText *wtAdminID;
@@ -34,24 +29,21 @@ public:
 	Wt::WPushButton	*wbAddPlayer;
 	Wt::WPushButton* wbGenerateBoosters;
 
-	//Wt::WFileUpload  *wfuDropZone;
-	//Wt::WTable *wtReplayResultCard;
-	//Wt::WText		 *wtStatus;
-	//WEB_Analyser* WA;
-	
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
 	void WRefresh();
 private:
 	WEB_Container_Draft *Con;
+
+	std::vector<Draft_Player_Struct*> Tabel_Player;
+	std::vector<Draft_BoosterSettings_Struct*> Tabel_BoosterSettings;
+
 	void FixAndSavePlayer();
 	void FixAndSaveBoosterSettings();
 	void FixAndSaveDraftBooster();
 	void CreateBoosters();	
 	void UpdateCombo();
-	std::vector<Draft_Player_Struct*> Tabel_Player;
-	std::vector<Draft_BoosterSettings_Struct*> Tabel_BoosterSettings;
 };
 
 

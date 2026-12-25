@@ -15,7 +15,6 @@ public:
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
 	void WRefresh();
-	
 
 private:
 	WEB_Container_Draft*Con;

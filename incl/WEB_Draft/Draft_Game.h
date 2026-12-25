@@ -19,7 +19,6 @@ public:
 	unsigned int iAmountCardsFromBoosterForPlayer;
 	unsigned int iAmountCardsFromBoosterBeforBurn;
 	bool bStartDraft;
-	//unsigned int iAmountBoostersForPlayers;
 
 	std::vector <Player*> vPlayer;
 	std::vector <Tome_Booster*> vBoosters;
@@ -38,12 +37,15 @@ public:
 	bool bLoadGame(std::string _sGameID);
 	bool bSaveGame();
 	int iGetPlayerIndex(unsigned long long iPlayerID);
+	void FixCardsOfPlayer();
+	int Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJCard> BC);
+	int SetNextPlayerInBooster(Tome_Booster* TB);
 	
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
 	~Draft_Game() {
-		for (auto card : vPlayer)delete card;		
+		for (auto player : vPlayer)delete player;
 		vPlayer.clear();
 
 		for (auto booster : vBoosters)delete booster;

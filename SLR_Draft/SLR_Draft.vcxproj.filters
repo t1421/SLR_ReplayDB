@@ -19,12 +19,6 @@
     <Filter Include="Headerdateien\WEB">
       <UniqueIdentifier>{e29618f7-1030-4463-88bb-84e2013616e9}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Quelldateien\Analyer">
-      <UniqueIdentifier>{8a272779-6696-467a-90fb-910898d1527a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Headerdateien\Analyser">
-      <UniqueIdentifier>{8c386746-eba8-42dd-8fbc-5b55f8356e08}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Headerdateien\Draft">
       <UniqueIdentifier>{e15f1549-2042-4e38-bef7-6fcd9a91e8af}</UniqueIdentifier>
     </Filter>
@@ -65,15 +59,6 @@
     </ClCompile>
     <ClCompile Include="..\src\WEB\WEB_Utility.cpp">
       <Filter>Quelldateien\WEB</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\WEB_Analyser\WEB_Analyser.cpp">
-      <Filter>Quelldateien\Analyer</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\Reader.cpp">
-      <Filter>Quelldateien</Filter>
-    </ClCompile>
-    <ClCompile Include="..\src\Replay.cpp">
-      <Filter>Quelldateien</Filter>
     </ClCompile>
     <ClCompile Include="..\SLR_Draft.cpp" />
     <ClCompile Include="..\src\WEB_Draft\Draft_Game.cpp">
@@ -130,15 +115,6 @@
       <Filter>Headerdateien\WEB</Filter>
     </ClInclude>
     <ClInclude Include="..\incl\DataTypes.h">
-      <Filter>Headerdateien</Filter>
-    </ClInclude>
-    <ClInclude Include="..\incl\WEB_Analyser\WEB_Analyser.h">
-      <Filter>Headerdateien\Analyser</Filter>
-    </ClInclude>
-    <ClInclude Include="..\incl\Reader.h">
-      <Filter>Headerdateien</Filter>
-    </ClInclude>
-    <ClInclude Include="..\incl\Replay.h">
       <Filter>Headerdateien</Filter>
     </ClInclude>
     <ClInclude Include="..\incl\WEB_Draft\Draft_Game.h">

@@ -99,7 +99,6 @@ bool Draft_Game::bLoadGame(std::string _sGameID)
 			if (INI_Value_Check(line, "AmountCardsFromBoosterForPlayer"))iAmountCardsFromBoosterForPlayer = atoi(line.c_str());
 			if (INI_Value_Check(line, "AmountCardsFromBoosterBeforBurn"))iAmountCardsFromBoosterBeforBurn = atoi(line.c_str());
 			if (INI_Value_Check(line, "StartDraft"))bStartDraft = atoi(line.c_str());
-			//if (INI_Value_Check(line, "AmountBoostersForPlayers"))iAmountBoostersForPlayers = atoi(line.c_str());
 
 			//Booster Settings
 			if (INI_Value_Check(line, "BS"))			
@@ -181,7 +180,6 @@ void Draft_Game::Init()
 	iAmountCardsFromBoosterForPlayer = 1;
 	iAmountCardsFromBoosterBeforBurn = 8;
 	bStartDraft = false;
-	//iAmountBoostersForPlayers        = 0;
 	for (auto B : Bro->J->EnumBoosters)	
 		BoostersSettings.push_back(std::make_pair(B.first,0)); 	
 
@@ -217,7 +215,6 @@ bool Draft_Game::bSaveGame()
 		ofFile << "AmountCardsFromBoosterForPlayer="<< iAmountCardsFromBoosterForPlayer << "\n";
 		ofFile << "AmountCardsFromBoosterBeforBurn=" << iAmountCardsFromBoosterBeforBurn << "\n";
 		ofFile << "StartDraft=" << bStartDraft << "\n";
-		//ofFile << "AmountBoostersForPlayers=" << iAmountBoostersForPlayers << "\n";
 		
 		for (auto B : BoostersSettings)
 			ofFile << "BS=" << B.first << ";" << B.second << ";\n";
@@ -287,5 +284,69 @@ int Draft_Game::iGetPlayerIndex(unsigned long long iPlayerID)
 {
 	for (unsigned int PlayerIndex = 0; PlayerIndex < vPlayer.size(); PlayerIndex++)
 		if (vPlayer[PlayerIndex]->PlayerID == iPlayerID)return PlayerIndex;
+	return -1;
+}
+
+void Draft_Game::FixCardsOfPlayer()
+{
+	MISS;
+	for (auto P : vPlayer)
+	{
+		P->Deck.clear();
+		for (auto B : vBoosters)
+			for (auto C : B->vCards)
+				if (C->PlayerID == P->PlayerID)
+					P->Deck.push_back(C);
+	}
+	MISE;
+}
+
+
+int Draft_Game::Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJCard> BC)
+{
+	MISS;
+	unsigned int iCards = 0;
+	int refresh = 0;
+	for (auto P : vPlayer)
+		if (P->PlayerID == PlayerID)
+		{
+			P->Deck.push_back(BC);
+			BC->PlayerID = PlayerID;
+			for (auto C : TB->vCards)
+				if (C->PlayerID == PlayerID)iCards++;
+
+			if (iCards % iAmountCardsFromBoosterForPlayer == 0)
+				refresh = SetNextPlayerInBooster(TB);
+		}
+	bSaveGame();
+	MISE;
+	return refresh;
+}
+
+int Draft_Game::SetNextPlayerInBooster(Tome_Booster* TB)
+{
+	MISS;
+	unsigned int iCardsPulled = 0;
+	for(auto C : TB->vCards)
+	{
+		if (C->PlayerID > 0)iCardsPulled++;
+		if (iCardsPulled >= iAmountCardsFromBoosterBeforBurn)
+		{
+			TB->NextDraftPullPlayer = -1;
+			MISEA("Last Pulled Card");
+			return 1;
+		}
+	}
+	for (unsigned int i = 0; i < vPlayer.size(); i++)
+	{
+		if (vPlayer[i]->PlayerID == TB->NextDraftPullPlayer)
+		{
+			TB->NextDraftPullPlayer = vPlayer[(i + 1) % vPlayer.size()]->PlayerID;
+			MISEA("next Player");
+			return 0;
+		}
+	}
+
+	MISEA("?????????");
 	return -1;
 }

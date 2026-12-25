@@ -15,8 +15,6 @@ WEB_Draft_Leave::WEB_Draft_Leave(WEB_Container_Draft *Con_) : Con(Con_)
 
 	cMain = new Wt::WContainerWidget();
 
-	MISD("#0");
-	//WRefresh();
 	MISE;
 }
 
