@@ -12,8 +12,8 @@
 
 #define CurrentDraftVersion 1
 
-bool compareCardColour(const std::unique_ptr<SMJCard>& a, const std::unique_ptr<SMJCard>& b) {
-	if (a->color == b->color) return a->cardId < b->cardId;
+bool compareCardColour(const std::shared_ptr<SMJCard>& a, const std::shared_ptr<SMJCard>& b) {
+	if (a->color == b->color) return a->orbsTotal < b->orbsTotal;
 	else return a->color < b->color;
 }
 
@@ -142,6 +142,8 @@ bool Draft_Game::bLoadGame(std::string _sGameID)
 		MISEA("No Game");
 		return false;
 	}
+
+	FixCardsOfPlayer();
 
 	if (iVersion == 0)
 	{
@@ -297,6 +299,7 @@ void Draft_Game::FixCardsOfPlayer()
 			for (auto C : B->vCards)
 				if (C->PlayerID == P->PlayerID)
 					P->Deck.push_back(C);
+		std::sort(P->Deck.begin(), P->Deck.end(), compareCardColour);
 	}
 	MISE;
 }
@@ -317,6 +320,9 @@ int Draft_Game::Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJ
 
 			if (iCards % iAmountCardsFromBoosterForPlayer == 0)
 				refresh = SetNextPlayerInBooster(TB);
+
+
+			std::sort(P->Deck.begin(), P->Deck.end(), compareCardColour);
 		}
 	bSaveGame();
 	MISE;

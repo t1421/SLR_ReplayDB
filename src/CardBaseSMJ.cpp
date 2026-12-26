@@ -1101,6 +1101,37 @@ Tome_Booster* CardBaseSMJ::OpenBooster(std::string iType, std::vector<Tome_Boost
 	MISE;
 	return Booster;
 }
+
+std::vector<std::shared_ptr<SMJCard>> CardBaseSMJ::DeckCodeToCardVector(std::string sDeckCode)
+{
+	MISS;
+	std::vector<std::shared_ptr<SMJCard>> vReturn;
+
+	if (sDeckCode.length() > 41)
+	{
+		MISEA("No Deck Code 1");
+		return vReturn;
+	}
+
+	//Remove 'M'
+	if (sDeckCode.length() % 2 == 1)
+	{
+		if (sDeckCode[0] != 'M')
+		{
+			MISEA("No Deck Code 2");
+			return vReturn;
+		}
+		sDeckCode.erase(0, 1);
+	}
+
+	for (unsigned int i = 0; i + 1 < sDeckCode.length(); i += 2)
+	{
+		for (auto C : SMJMatrix)if (C->DeckCodeId[0] == sDeckCode[i + 0] && C->DeckCodeId[1] == sDeckCode[i + 1])vReturn.push_back(std::make_unique<SMJCard>(*C));
+	}
+
+	MISE;
+	return vReturn;
+}
 #endif
 
 #ifdef BrokerTome
@@ -1186,37 +1217,6 @@ std::unique_ptr<SMJCard> CardBaseSMJ::Reforge(Tome_Booster* B)
 
 	MISE;
 	return std::make_unique<SMJCard>(*vCardPool[iRandome]);
-}
-
-std::vector<std::shared_ptr<SMJCard>> CardBaseSMJ::DeckCodeToCardVector(std::string sDeckCode)
-{
-	MISS;
-	std::vector<std::shared_ptr<SMJCard>> vReturn;
-
-	if (sDeckCode.length() > 41)
-	{
-		MISEA("No Deck Code 1");
-		return vReturn;
-	}
-
-	//Remove 'M'
-	if (sDeckCode.length() % 2 == 1)
-	{
-		if (sDeckCode[0] != 'M')
-		{
-			MISEA("No Deck Code 2");
-			return vReturn;
-		}
-		sDeckCode.erase(0, 1);
-	}
-
-	for (unsigned int i = 0; i + 1 < sDeckCode.length(); i += 2)
-	{
-		for (auto C : SMJMatrix)if (C->DeckCodeId[0] == sDeckCode[i + 0] && C->DeckCodeId[1] == sDeckCode[i + 1])vReturn.push_back(std::make_unique<SMJCard>(*C));
-	}
-
-	MISE;
-	return vReturn;
 }
 
 #endif

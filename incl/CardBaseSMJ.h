@@ -55,12 +55,13 @@ public:
 
 #ifdef BrokerTome
 	Tome_Booster* OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster, Tome_Game* BoosterSettings);
+	std::unique_ptr<SMJCard> Reforge(Tome_Booster* B);
 #endif
 #ifdef BrokerDraft
 		Tome_Booster* OpenBooster(std::string iType, std::vector<Tome_Booster*> vOpendBooster);
 #endif
-#ifdef BrokerTome
-	std::unique_ptr<SMJCard> Reforge(Tome_Booster* B);
+
+#if defined BrokerTome || defined BrokerDraft
 	std::vector<std::shared_ptr<SMJCard>> DeckCodeToCardVector(std::string sDeckCode);
 #endif
 

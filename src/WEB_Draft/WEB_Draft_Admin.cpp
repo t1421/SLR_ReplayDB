@@ -22,6 +22,7 @@
 #include <Wt/WAnchor.h>
 #include <Wt/WRadioButton.h>
 #include <Wt/WComboBox.h>
+#include <Wt/WPanel.h>
 
 broker *(WEB_Draft_Admin::Bro) = NULL;
 
@@ -134,9 +135,19 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbAddPlayer)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbGenerateBoosters)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbSave)));
-	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelleDraftBooster)));
-		
+
 	MISD("#3");
+
+	Wt::WPanel* wpTempPanel = new Wt::WPanel();
+
+	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelleDraftBooster)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wpTempPanel)));
+	wpTempPanel->setTitle("Show all Boosters");
+	wpTempPanel->setCollapsible(true);
+	wpTempPanel->setCollapsed(true);
+	wpTempPanel->setCentralWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelleDraftBooster)));
+		
+	MISD("#33");
 	wcAmountCardsFromBoosterForPlayer->addItem("1");
 	wcAmountCardsFromBoosterForPlayer->addItem("2");
 	wcAmountCardsFromBoosterForPlayer->addItem("3");
@@ -181,6 +192,11 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Delete"))));
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Mesage"))));
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Link"))));
+
+	wtTabellePlayer->columnAt(1)->setWidth(400);
+
+	wtTempTable->columnAt(0)->setWidth(Card_Size_X * 7);
+	wtTempTable->columnAt(1)->setWidth(Card_Size_X * 2);
 
 	MISE;
 }

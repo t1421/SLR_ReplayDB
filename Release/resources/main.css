@@ -8,6 +8,10 @@ html, body {
 
 }
 
+.panel{
+  background-color: #141414 !important;
+}
+
 .green-box{
 background-color: #00DD00 !important;
 }

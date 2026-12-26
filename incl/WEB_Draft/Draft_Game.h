@@ -4,7 +4,7 @@
 #define NumBoostersTypes 14 + 1
 #include "..\DataTypes.h"
 
-bool compareCardColour(const std::unique_ptr<SMJCard>& a, const std::unique_ptr<SMJCard>& b);
+bool compareCardColour(const std::shared_ptr<SMJCard>& a, const std::shared_ptr<SMJCard>& b);
 
 class Draft_Game
 {

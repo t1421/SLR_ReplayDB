@@ -7,9 +7,6 @@
 #include "..\..\incl\WEB_Draft\WEB_Draft_Player.h"
 #include "..\..\incl\WEB_Draft\WEB_Container_Draft.h"
 #include "..\..\incl\WEB_Draft\Draft_Game.h"
-//#include "..\..\incl\WEB_Tome\WEB_Tome_Leave.h"
-
-//#include "..\..\incl\WEB_Analyser\WEB_Analyser.h"
 
 #include <Wt/WContainerWidget.h>
 #include <Wt/WText.h>
@@ -43,18 +40,9 @@ WEB_Draft_Player::WEB_Draft_Player(WEB_Container_Draft *Con_) : Con(Con_)
 	
 	waLink = new Wt::WAnchor();
 	waLink->setText("<h5> Your Player Link </h5>");
-
-	/*
-	wfuDropZone = new Wt::WFileUpload();
-	wtStatus = new Wt::WText("Waiting for Replay");
-	WA = new WEB_Analyser();
-	*/
-
 	
 	MISD("#0");
-	wlFilter->setWidth(Card_Size_X * 7);
-	wlDeckCode->setWidth(Card_Size_X * 7);
-	wlDeckCodeReturn->setWidth(Card_Size_X * 7);
+
 	
 	wtFilter->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Filter Code"))));
 	wtFilter->elementAt(1, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Check Deck Code"))));
@@ -63,76 +51,28 @@ WEB_Draft_Player::WEB_Draft_Player(WEB_Container_Draft *Con_) : Con(Con_)
 	wtFilter->elementAt(1, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wlDeckCode)));
 	wtFilter->elementAt(2, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wlDeckCodeReturn)));
 
-	wtFilter->columnAt(0)->setWidth(Card_Size_X * 2);
-	wtFilter->columnAt(1)->setWidth(Card_Size_X * 7);
 	wlDeckCodeReturn->disable();
 	MISD("#0");
 
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtGameID)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtPlayerID)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(waLink)));
-	
-
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wfuDropZone)));
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtStatus)));
-
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
-
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtInfos)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtBooster)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtCards)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtFilter)));
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtReforge)));
-	//cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtHistory)));
 	
 	MISD("#2");
-	/*
-	wfuDropZone->setFilters(".pmv");
 
-	wfuDropZone->changed().connect([=]
-	{
-		MISD("#changed");
-		wfuDropZone->upload();
-		wtStatus->setText("New File \n");
-	});
-	wfuDropZone->fileTooLarge().connect([=]
-	{
-		MISD("#fileTooLarge");
-		wtStatus->setText("File is too large. \n");
-	});
+	wlFilter->setWidth(Card_Size_X * 7);
+	wlDeckCode->setWidth(Card_Size_X * 7);
+	wlDeckCodeReturn->setWidth(Card_Size_X * 7);
+	wtFilter->columnAt(0)->setWidth(Card_Size_X * 2);
+	wtFilter->columnAt(1)->setWidth(Card_Size_X * 7);
 
-	wfuDropZone->uploaded().connect([=]
-	{
-		if (Con->BroGameID == -1)
-		{
-			MISEA("WTF !!!");
-			return;
-		}
-
-		MISD("#uploaded");
-		wtStatus->setText("Upload done \n");
-		
-		if (WA->NewReplay(WSTRINGtoSTRING(wfuDropZone->spoolFileName())))
-		{
-			switch (WA->TomeAnalyser(new Wt::WTable(), Con->BroGameID))
-			{
-			case 0: wtStatus->setText("<h3 style='color:Green;'>All OK</h3>");
-				break;
-			case 1: wtStatus->setText("<h3 style='color:Tomato;'>Error: Could not match Players</h3>");
-				break;
-			case 2: wtStatus->setText("<h3 style='color:Tomato;'>Error: A not allowed Card was player</h3>");
-				break;
-			}
-		}
-
-	});
-	*/
-	MISD("#3");
-
-	/*
 	wlDeckCode->changed().connect([=]
 		{
+			bool check;
 			std::vector<std::shared_ptr<SMJCard>> Cards = Bro->J->DeckCodeToCardVector(WSTRINGtoSTRING(wlDeckCode->text()));
 			std::vector<std::shared_ptr<SMJCard>> CardsError;
 			wlDeckCodeReturn->setText(" ");
@@ -144,26 +84,24 @@ WEB_Draft_Player::WEB_Draft_Player(WEB_Container_Draft *Con_) : Con(Con_)
 				return;
 			}
 
-			unsigned int PlayerIndex = Bro->vTomeGames[Con->BroGameID]->iGetPlayerIndex(Con->getPlayerID());
-			bool check;
-
-			for (auto C : Cards)
-			{
-				check = false;
-				for (unsigned int i = 0; i < Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters.size() && check==false; i++)
+			for (auto P : Con->DG->vPlayer)
+				if (P->PlayerID == atoi(Con->sParamPlayerID.c_str()))
 				{
-					for (unsigned int ii = 0; ii < Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters[i]->vCards.size() && check == false; ii++)
+					for (auto DeckCard : Cards)
 					{
-						if ((
-							   Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters[i]->vCards[ii]->reforged == 0
-							|| Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters[i]->vCards[ii]->reforged == 2)
-							&& Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters[i]->vCards[ii]->cardId == C->cardId)
-							check = true;
-					}
-				}
+						check = false;
 
-				if (check == false)CardsError.push_back(C);
-			}
+						for (unsigned int i = 0; i <P->Deck.size() && check == false; i++)
+						{
+							if (P->Deck[i]->cardId == DeckCard->cardId)
+								check = true;
+							
+						}
+
+						if (check == false)CardsError.push_back(DeckCard);
+					}
+					break;
+				}
 
 			if (CardsError.size() > 0)
 			{
@@ -173,7 +111,7 @@ WEB_Draft_Player::WEB_Draft_Player(WEB_Container_Draft *Con_) : Con(Con_)
 			else wlDeckCodeReturn->setText("Deck OK");		
 			
 		});
-	*/
+
 	//WRefresh();
 
 
@@ -199,16 +137,14 @@ void WEB_Draft_Player::WRefresh()
 	sLink << Bro->L->sWebDraft << "?gameID=" + Con->DG->sGameID + "&playerID=" + Con->sParamPlayerID;
 	waLink->setLink(Wt::WLink(sLink.str()));
 
-	
-	wtCards->clear();
-	
 	MISD("#1");
 	RefreshInfos();
 	RefreshBooster();
-	
+	RefreshCards();
+
 	MISD("#2");
 
-	//wlFilter->setText(Con->BoosterToFilter(Bro->vTomeGames[Con->BroGameID]->vPlayer[PlayerIndex]->vBoosters, 1));
+	wlFilter->setText(FilterOfPlayer());
 
 	MISE;
 }
@@ -250,6 +186,8 @@ void WEB_Draft_Player::RefreshInfos()
 	wtInfos->elementAt(4, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Con->DG->vBoosters.size() / Con->DG->vPlayer.size() * Con->DG->iAmountCardsFromBoosterBeforBurn / Con->DG->iAmountCardsFromBoosterForPlayer)))));
 	wtInfos->elementAt(5, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Con->DG->vBoosters.size() / Con->DG->vPlayer.size() * Con->DG->iAmountCardsFromBoosterBeforBurn)))));
 
+	wtInfos->columnAt(0)->setWidth(Card_Size_X * 2);
+	wtInfos->columnAt(1)->setWidth(Card_Size_X * 7);
 	MISE;
 }
 
@@ -303,4 +241,64 @@ void WEB_Draft_Player::RefreshBooster()
 	}
 
 	MISE;
+}
+
+void WEB_Draft_Player::RefreshCards()
+{
+	MISS;
+
+	unsigned int iRow = 0;
+	unsigned int iCol = 0;
+
+	wtCards->clear();
+
+	for(auto P : Con->DG->vPlayer)
+		if (P->PlayerID == atoi(Con->sParamPlayerID.c_str()))
+		{
+			MISD(P->PlayerID);
+			MISD(P->Deck.size());
+			for (auto C : P->Deck)
+			{
+				MISD(std::to_string(iRow) + "#" + std::to_string(iCol));
+				wtCards->elementAt(iRow, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+					DrawImg(Bro->J->GetImage(
+						C->cardId,
+						3,
+						3,
+						Big,
+						false),
+						Card_Size_X / 1.6, Card_Size_Y / 1.6
+					))));
+
+				if (iCol == 16)
+				{
+					iCol = 0;
+					iRow++;
+				}
+
+			}
+
+			break;
+		}
+
+	MISE;
+}
+
+std::string WEB_Draft_Player::FilterOfPlayer()
+{
+	MISS;
+	std::stringstream ssOUT;
+	ssOUT << ",{ ";
+	ssOUT << "\"name\":\"" << "MyDraft" << "\",";
+	ssOUT << "\"_comment\":\"Your cards for the Draft Event\",";
+	ssOUT << "\"text\" : \"ID=0";
+	for (auto P : Con->DG->vPlayer)
+		if (P->PlayerID == atoi(Con->sParamPlayerID.c_str()))
+		{
+			for (auto C : P->Deck)ssOUT << "|ID=" << C->cardId;
+			break;
+		}
+	ssOUT << "\"}";
+	MISE;
+	return ssOUT.str();
 }

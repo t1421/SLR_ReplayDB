@@ -33,6 +33,9 @@ private:
 
 	void RefreshInfos();
 	void RefreshBooster();
+	void RefreshCards();
+
+	std::string FilterOfPlayer();
 };
 
 
