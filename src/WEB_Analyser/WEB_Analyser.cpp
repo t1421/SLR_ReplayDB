@@ -2123,13 +2123,13 @@ Lotto_Player *WEB_Analyser::getLottoPlayer()
 		
 		for each (Card* C in Players[i]->Deck)
 		{
-			lpReturn.vSimpleDeck.push_back(Bro->J->GetSMJCard(C->CardID)->cardNameSimple);
-			lpReturn.vPoints.push_back(0);
+			lpReturn->vSimpleDeck.push_back(Bro->J->GetSMJCard(C->CardID)->cardNameSimple);
+			lpReturn->vPoints.push_back(0);
 		}
 	}
 
-	std::sort(lpReturn.vSimpleDeck.begin(), lpReturn.vSimpleDeck.end());
-	lpReturn.vSimpleDeck.erase(std::unique(lpReturn.vSimpleDeck.begin(), lpReturn.vSimpleDeck.end()), lpReturn.vSimpleDeck.end());
+	std::sort(lpReturn->vSimpleDeck.begin(), lpReturn->vSimpleDeck.end());
+	lpReturn->vSimpleDeck.erase(std::unique(lpReturn->vSimpleDeck.begin(), lpReturn->vSimpleDeck.end()), lpReturn->vSimpleDeck.end());
 	/*
 	MISD(lpReturn.sPlayerID);
 	MISD(lpReturn.sPlayerName);
