@@ -24,13 +24,14 @@ public:
 	std::vector <Tome_Booster*> vBoosters;
 	std::vector<std::pair<std::string, unsigned int>> BoostersSettings;
 
+	Player* getPlayer(long long PlayerID);
+
 	Draft_Game();
 	Draft_Game(std::string _sGameID);
 
 	void Init();
 	void AddPlayer();
 	bool bCheckPlayer(std::string sPlayer);
-
 
 	bool bNewGame();	
 	

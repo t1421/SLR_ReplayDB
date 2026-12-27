@@ -8,8 +8,7 @@
 
 #include <Wt/WLink.h>
 #include <Wt/WAnchor.h>
-#include <Wt/WSlider.h>
-
+#include <Wt/WTable.h>
 
 broker *(WEB_Draft_Public::Bro) = NULL;
 
@@ -22,22 +21,31 @@ WEB_Draft_Public::WEB_Draft_Public(WEB_Container_Draft*Con_) : Con(Con_)
 	waLink->setText("<h5> PublicLink </h5>");
 
 	MISD("#X");
-	slider = new Wt::WSlider();
-	slider->resize(390, 5);
-	slider->disable();	
-	sliderText = new Wt::WText("");
+	wtInfos = new Wt::WTable();
+	wtTabelle = new Wt::WTable();
 
 	MISD("#A");
 
 	cMain = new Wt::WContainerWidget();	
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtGameID)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(waLink)));
-	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(sliderText)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtInfos)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
-	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(slider)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelle)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 
 	MISD("#0");
+	wtInfos->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total Picks done"))));
+	wtInfos->elementAt(0, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total Ready to picks"))));
+	wtInfos->elementAt(0, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total Waiting for othere Players"))));
+
+	wtInfos->columnAt(0)->setWidth(Card_Size_X * 3);
+	wtInfos->columnAt(1)->setWidth(Card_Size_X * 3);
+	wtInfos->columnAt(2)->setWidth(Card_Size_X * 3);
+
+	TotalBar = wtInfos->elementAt(2, 0)->addWidget(std::make_unique<BoosterBar>());
+	wtInfos->elementAt(2, 0)->setColumnSpan(3);
+	
 	
 	MISD("#1");
 
@@ -62,31 +70,48 @@ void WEB_Draft_Public::WRefresh()
 	std::stringstream sLink;
 	sLink << Bro->L->sWebTome << "?gameID=" << Con->DG->sGameID;
 	waLink->setLink(Wt::WLink(sLink.str()));
-/*
-	for (unsigned int i = 0; i < Bro->vTomeGames[Con->BroGameID]->vPlayer.size(); i++)
+
+	unsigned int iPicksDone = 0;
+	unsigned int iToPicks = 0;
+	unsigned int iWaitingPicks = 0;
+	unsigned int iRow = 0;
+	BoosterBar* TempBar;
+
+	wtTabelle->clear();
+	wtTabelle->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Player"))));
+	wtTabelle->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("done"))));
+	wtTabelle->elementAt(iRow, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("to picks"))));
+	wtTabelle->elementAt(iRow, 3)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Waiting"))));
+	wtTabelle->columnAt(0)->setWidth(Card_Size_X * 3);
+	wtTabelle->columnAt(1)->setWidth(Card_Size_X * 2);
+	wtTabelle->columnAt(2)->setWidth(Card_Size_X * 2);
+	wtTabelle->columnAt(2)->setWidth(Card_Size_X * 2);
+
+	for (auto P : Con->DG->vPlayer)
 	{
-		isBooster += Bro->vTomeGames[Con->BroGameID]->vPlayer[i]->iOpendBoostersSum();
-		maxBooster += Bro->vTomeGames[Con->BroGameID]->vPlayer[i]->iMaxBoostersSum();
+		iRow++;
+		wtTabelle->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(P->Name))));
+		wtTabelle->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iPicksDone)))));
+		wtTabelle->elementAt(iRow, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iToPicks)))));
+		wtTabelle->elementAt(iRow, 3)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iWaitingPicks)))));
+
+		TempBar = wtTabelle->elementAt(++iRow, 1)->addWidget(std::make_unique<BoosterBar>());
+		wtTabelle->elementAt(iRow, 1)->setColumnSpan(3);
+		TempBar->setValues(P->iPicksDone, P->iToPicks, P->iWaitingPicks);
+		iPicksDone += P->iPicksDone;
+		iToPicks += P->iToPicks;
+		iWaitingPicks += P->iWaitingPicks;
 	}
+	wtInfos->elementAt(1, 0)->clear();
+	wtInfos->elementAt(1, 1)->clear();
+	wtInfos->elementAt(1, 2)->clear();
+
+	wtInfos->elementAt(1, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iPicksDone)))));
+	wtInfos->elementAt(1, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iToPicks)))));
+	wtInfos->elementAt(1, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iWaitingPicks)))));
+
+	TotalBar->setValues(iPicksDone, iToPicks, iWaitingPicks);
 	
-
-	slider->setRange(0, maxBooster);
-	slider->setValue(isBooster);
-	sliderText->setText(std::to_string(isBooster) + " / " + std::to_string(maxBooster));
-	if (Bro->vTomeGames[Con->BroGameID]->bShowGlobalBoosterProgress)
-	{
-		slider->setHidden(false);
-		sliderText->setHidden(false);
-	}
-	else 
-	{
-		slider->setHidden(true);
-		sliderText->setHidden(true);
-	}
-
-	WEB_Toolbar::updateToolbar();
-	updateFrame();
-	*/
 	MISE;
 }
 

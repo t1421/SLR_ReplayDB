@@ -165,6 +165,7 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 		}));
 	wbAddPlayer->clicked().connect(std::bind([=]() {
 		Con->DG->AddPlayer();
+		Con->DG->FixCardsOfPlayer();
 		WRefresh();
 		Con->DG->bSaveGame();
 	}));
@@ -176,10 +177,12 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	wcAmountCardsFromBoosterForPlayer->changed().connect(std::bind([=]() {
 		Con->DG->iAmountCardsFromBoosterForPlayer = atoi(WSTRINGtoSTRING(wcAmountCardsFromBoosterForPlayer->currentText()).c_str());
 		UpdateCombo();
+		Con->DG->FixCardsOfPlayer();
 		Con->DG->bSaveGame();
 		}));
 	wcAmountCardsFromBoosterBeforBurn->changed().connect(std::bind([=]() {
 		Con->DG->iAmountCardsFromBoosterBeforBurn = atoi(WSTRINGtoSTRING(wcAmountCardsFromBoosterBeforBurn->currentText()).c_str());
+		Con->DG->FixCardsOfPlayer();
 		Con->DG->bSaveGame();
 		}));
 	
@@ -297,7 +300,7 @@ void WEB_Draft_Admin::FixAndSavePlayer()
 					}
 					else  ++it;
 
-				//FixAndSavePlayer();
+				Con->DG->FixCardsOfPlayer();
 				WRefresh();
 				Con->DG->bSaveGame();
 				Bro->postChatEventMIS(Con->DG->sGameID, "player");				
@@ -417,6 +420,8 @@ void WEB_Draft_Admin::CreateBoosters()
 		}
 	}
 	
+	Con->DG->FixCardsOfPlayer();
+
 	MISE;
 }
 

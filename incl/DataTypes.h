@@ -46,6 +46,9 @@ struct Player {
 	unsigned short CardsTotal;
 #if defined BrokerDraft
 	std::vector<std::shared_ptr<SMJCard>> Deck;
+	unsigned int iPicksDone = 0;
+	unsigned int iToPicks = 0;
+	unsigned int iWaitingPicks = 0;
 #else
 	std::vector <Card*> Deck;
 #endif

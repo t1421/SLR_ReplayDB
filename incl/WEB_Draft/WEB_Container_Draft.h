@@ -59,6 +59,42 @@ private:
 	Wt::WAnchor *waLink;
 };
 
+
+class BoosterBar : public Wt::WContainerWidget {
+public:
+	BoosterBar() {
+		resize(Wt::WLength(100, Wt::LengthUnit::Percentage), 14);
+		setOverflow(Wt::Overflow::Hidden);
+		decorationStyle().setBackgroundColor(Wt::WColor("#dddddd"));
+
+		done = addPart("#4caf50", "Booster Done");
+		ready = addPart("#ff9800", "Booster To Do");
+		waiting = addPart("#999999", "Booster Total");
+	}
+
+	void setValues(int d, int r, int w) {
+		const double sum = d + r + w;
+		setPart(done, d, sum);
+		setPart(ready, r, sum);
+		setPart(waiting, w, sum);
+	}
+
+private:
+	Wt::WContainerWidget* done, * ready, * waiting;
+
+	Wt::WContainerWidget* addPart(const char* color, const char* tip) {
+		auto p = addWidget(std::make_unique<Wt::WContainerWidget>());
+		p->setFloatSide(Wt::Side::Left);
+		p->decorationStyle().setBackgroundColor(Wt::WColor(color));
+		p->setToolTip(tip);
+		return p;
+	}
+
+	void setPart(Wt::WContainerWidget* p, int value, double sum) {
+		const double percent = sum > 0 ? 100.0 * value / sum : 0;
+		p->resize(Wt::WLength(percent, Wt::LengthUnit::Percentage), 14);
+	}
+};
 #endif // WEB_CONTAINER_TOME_H
 
 

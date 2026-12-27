@@ -41,7 +41,7 @@ WEB_Draft_Player::WEB_Draft_Player(WEB_Container_Draft *Con_) : Con(Con_)
 	waLink = new Wt::WAnchor();
 	waLink->setText("<h5> Your Player Link </h5>");
 	
-	MISD("#0");
+	MISD("#1");
 
 	
 	wtFilter->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Filter Code"))));
@@ -154,40 +154,32 @@ void WEB_Draft_Player::WRefresh()
 void WEB_Draft_Player::RefreshInfos()
 {
 	MISS;
-	unsigned int iPicksDone = 0;
-	unsigned int iToPicks = 0;
-	unsigned int iWaitingPicks = 0;
 	wtInfos->clear();
 
-	wtInfos->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Number of picks done"))));
-	wtInfos->elementAt(1, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Cards picked from booster"))));
-	wtInfos->elementAt(2, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Ready to picks"))));
-	wtInfos->elementAt(3, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Waiting for othere player"))));
-	wtInfos->elementAt(4, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total picks"))));
-	wtInfos->elementAt(5, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total Cards"))));
+	wtInfos->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Picks done"))));
+	wtInfos->elementAt(0, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Ready to picks"))));
+	wtInfos->elementAt(0, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Waiting for othere Players"))));
+
 
 	if (Con->DG->vBoosters.size() == 0 && Con->DG->vPlayer.size() == 0)
 	{
 		MISEA("No Boosters or Player");
 		return;
 	}
+	auto P = Con->DG->getPlayer(atoi(Con->sParamPlayerID.c_str()));
 
-	for (auto B : Con->DG->vBoosters)
-	{
-		if (B->NextDraftPullPlayer == atoi(Con->sParamPlayerID.c_str()))iToPicks++;
-		else if (B->NextDraftPullPlayer != -1)iWaitingPicks++;
-		for (auto C : B->vCards)
-			if (C->PlayerID == atoi(Con->sParamPlayerID.c_str()))iPicksDone++;
-	}
-	wtInfos->elementAt(0, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iPicksDone / Con->DG->iAmountCardsFromBoosterForPlayer)))));
-	wtInfos->elementAt(1, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iPicksDone)))));
-	wtInfos->elementAt(2, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iToPicks)))));
-	wtInfos->elementAt(3, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(iWaitingPicks)))));
-	wtInfos->elementAt(4, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Con->DG->vBoosters.size() / Con->DG->vPlayer.size() * Con->DG->iAmountCardsFromBoosterBeforBurn / Con->DG->iAmountCardsFromBoosterForPlayer)))));
-	wtInfos->elementAt(5, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Con->DG->vBoosters.size() / Con->DG->vPlayer.size() * Con->DG->iAmountCardsFromBoosterBeforBurn)))));
+	wtInfos->elementAt(1, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iPicksDone)))));
+	wtInfos->elementAt(1, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iToPicks)))));
+	wtInfos->elementAt(1, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iWaitingPicks)))));
 
-	wtInfos->columnAt(0)->setWidth(Card_Size_X * 2);
-	wtInfos->columnAt(1)->setWidth(Card_Size_X * 7);
+	wtInfos->columnAt(0)->setWidth(Card_Size_X * 3);
+	wtInfos->columnAt(1)->setWidth(Card_Size_X * 3);
+	wtInfos->columnAt(2)->setWidth(Card_Size_X * 3);
+
+	BoosterBar *bar = wtInfos->elementAt(2, 0)->addWidget(std::make_unique<BoosterBar>());
+	wtInfos->elementAt(2, 0)->setColumnSpan(3);
+	bar->setValues(P->iPicksDone,P->iToPicks,P->iWaitingPicks);
+
 	MISE;
 }
 

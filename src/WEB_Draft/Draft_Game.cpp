@@ -292,13 +292,34 @@ int Draft_Game::iGetPlayerIndex(unsigned long long iPlayerID)
 void Draft_Game::FixCardsOfPlayer()
 {
 	MISS;
+	MISD(vBoosters.size());
+	MISD(vPlayer.size());
+	MISD(iAmountCardsFromBoosterBeforBurn);
 	for (auto P : vPlayer)
 	{
 		P->Deck.clear();
+		P->iToPicks = 0;
+		P->iPicksDone = 0;
+		P->iWaitingPicks = 0;
 		for (auto B : vBoosters)
+		{
+			if (B->NextDraftPullPlayer == P->PlayerID)P->iToPicks++;
 			for (auto C : B->vCards)
 				if (C->PlayerID == P->PlayerID)
+				{
 					P->Deck.push_back(C);
+					P->iPicksDone++;
+				}
+		}
+		P->iPicksDone = P->iPicksDone / iAmountCardsFromBoosterForPlayer;		
+		P->iWaitingPicks = (vBoosters.size() / vPlayer.size() * iAmountCardsFromBoosterBeforBurn / iAmountCardsFromBoosterForPlayer)
+			- P->iToPicks
+			- P->iPicksDone;
+		MISD("##############");
+		MISD(P->PlayerID);
+		MISD(P->iPicksDone);
+		MISD(P->iToPicks);
+		MISD(P->iWaitingPicks);
 		std::sort(P->Deck.begin(), P->Deck.end(), compareCardColour);
 	}
 	MISE;
@@ -310,20 +331,30 @@ int Draft_Game::Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJ
 	MISS;
 	unsigned int iCards = 0;
 	int refresh = 0;
-	for (auto P : vPlayer)
-		if (P->PlayerID == PlayerID)
-		{
-			P->Deck.push_back(BC);
-			BC->PlayerID = PlayerID;
-			for (auto C : TB->vCards)
-				if (C->PlayerID == PlayerID)iCards++;
+	auto P = getPlayer(PlayerID);
 
-			if (iCards % iAmountCardsFromBoosterForPlayer == 0)
-				refresh = SetNextPlayerInBooster(TB);
+	P->Deck.push_back(BC);
+	BC->PlayerID = PlayerID;
+	for (auto C : TB->vCards)
+		if (C->PlayerID == PlayerID)iCards++;
+		if (iCards % iAmountCardsFromBoosterForPlayer == 0)
+			refresh = SetNextPlayerInBooster(TB);
 
+	std::sort(P->Deck.begin(), P->Deck.end(), compareCardColour);
 
-			std::sort(P->Deck.begin(), P->Deck.end(), compareCardColour);
-		}
+	auto PP = getPlayer(TB->NextDraftPullPlayer);
+	switch (refresh)
+	{
+		// Update next player
+	case 2:
+		PP->iToPicks++;
+		PP->iWaitingPicks--;
+		//Update own player
+	case 1:
+		P->iPicksDone++;
+		P->iToPicks--;
+	}
+
 	bSaveGame();
 	MISE;
 	return refresh;
@@ -349,10 +380,18 @@ int Draft_Game::SetNextPlayerInBooster(Tome_Booster* TB)
 		{
 			TB->NextDraftPullPlayer = vPlayer[(i + 1) % vPlayer.size()]->PlayerID;
 			MISEA("next Player");
-			return 0;
+			return 2;
 		}
 	}
 
 	MISEA("?????????");
 	return -1;
+}
+
+
+Player* Draft_Game::getPlayer(long long PlayerID)
+{
+	for (auto& P : vPlayer)
+		if (P->PlayerID == PlayerID) return P;
+	return nullptr;
 }

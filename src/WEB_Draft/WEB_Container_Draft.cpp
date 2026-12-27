@@ -236,3 +236,4 @@ void WEB_Container_Draft::processChatEvent(const MISEvent& event)
 
 	MISE;
 }
+

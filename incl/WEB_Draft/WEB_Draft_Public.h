@@ -4,6 +4,7 @@
 #include "../WEB/WEB_Toolbar.h"
 
 class WEB_Container_Draft;
+class BoosterBar;
 
 class WEB_Draft_Public : public WebRefresh
 {
@@ -12,10 +13,14 @@ public:
 	WEB_Draft_Public(WEB_Container_Draft*Con_);
 
 	Wt::WSlider* slider;
-	Wt::WText* sliderText;
 
 	Wt::WText *wtGameID;
 	Wt::WAnchor *waLink;
+
+	Wt::WTable* wtInfos;
+	Wt::WTable* wtTabelle;
+
+	BoosterBar* TotalBar;
 
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
