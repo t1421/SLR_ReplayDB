@@ -56,7 +56,6 @@ public:
 
 private:
 	Wt::WContainerWidget *GlobaelContainer;
-	Wt::WAnchor *waLink;
 };
 
 

@@ -69,15 +69,20 @@ WEB_Container::WEB_Container(const Wt::WEnvironment& env)
 	wtStatus = new Wt::WText("Waiting for Replay");
 	
 	MISD("#4");
+	Wt::WContainerWidget* TempLinkContainer = new Wt::WContainerWidget();
+	TempLinkContainer->setMaximumSize(300, 40);
+	Wt::WGridLayout* TempLinkGrid = TempLinkContainer->setLayout(Wt::cpp14::make_unique<Wt::WGridLayout>());
+	TempLinkGrid->addWidget(Wt::cpp14::make_unique<Wt::WAnchor>(Wt::WLink(Bro->L->sWebAnalyser), "Replay"), 0, 0);
+	TempLinkGrid->addWidget(Wt::cpp14::make_unique<Wt::WAnchor>(Wt::WLink(Bro->L->sWebTome), "Tome"), 0, 1);
+	TempLinkGrid->addWidget(Wt::cpp14::make_unique<Wt::WAnchor>(Wt::WLink(Bro->L->sWebDraft), "Draft"), 0, 2);
+
+	MISD("#4");
 	Wt::WGridLayout *TempGrid = new Wt::WGridLayout();
-	waLink = new Wt::WAnchor();
-	waLink->setText("Switch to Tome Fight Maker");
-	waLink->setLink(Wt::WLink(Bro->L->sWebTome));
 	GlobaelContainer = root()->addWidget(Wt::cpp14::make_unique<Wt::WContainerWidget>());	
 	GlobaelContainer->setLayout(std::unique_ptr<Wt::WGridLayout>(std::move(TempGrid)));
 	
 	TempGrid->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h2><b>Replay Analyser</b></h2>"))),0,0);
-	TempGrid->addWidget(std::unique_ptr<Wt::WWidget>(std::move(waLink)), 1, 0);
+	TempGrid->addWidget(std::unique_ptr<Wt::WWidget>(std::move(TempLinkContainer)), 1, 0);
 	TempGrid->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wfuDropZone)),2,0);
 	TempGrid->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtStatus)),3,0);
 	TempGrid->addWidget(std::unique_ptr<Wt::WWidget>(std::move(WEB_Toolbar::tToolbar)),4,0);

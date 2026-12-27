@@ -337,7 +337,7 @@ void WEB_Draft_Admin::FixAndSavePlayer()
 					"welcome to the Draft Fight! The GameID is: " + Con->DG->sGameID + " " +
 					"and you PlayerID is: " + std::to_string(iDP->PlayerID) + " " +
 					"But you can just use this link: " +
-					Bro->L->sWebTome + "?gameID=" + Con->DG->sGameID + "&playerID=" + std::to_string(iDP->PlayerID) +
+					Bro->L->sWebDraft + "?gameID=" + Con->DG->sGameID + "&playerID=" + std::to_string(iDP->PlayerID) +
 					"');");
 				}));
 
