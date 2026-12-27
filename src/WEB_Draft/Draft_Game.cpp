@@ -16,6 +16,15 @@ bool compareCardColour(const std::shared_ptr<SMJCard>& a, const std::shared_ptr<
 	if (a->color == b->color) return a->orbsTotal < b->orbsTotal;
 	else return a->color < b->color;
 }
+bool compareBooster(const Tome_Booster *a, const Tome_Booster *b) {
+	unsigned int aa = 0, bb = 0;
+	for (unsigned int i = 0; i < 8; i++)
+	{
+		if (a->vCards[i]->PlayerID == -1)aa++;
+		if (b->vCards[i]->PlayerID == -1)bb++;
+	}
+	return aa > bb;
+}
 
 broker *(Draft_Game::Bro) = NULL;
 
@@ -383,6 +392,7 @@ int Draft_Game::SetNextPlayerInBooster(Tome_Booster* TB)
 		{
 			TB->NextDraftPullPlayer = vPlayer[(i + 1) % vPlayer.size()]->PlayerID;
 			MISEA("next Player");
+			std::sort(vBoosters.begin(), vBoosters.end(), compareBooster);
 			return 2;
 		}
 	}

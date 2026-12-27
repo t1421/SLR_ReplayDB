@@ -5,6 +5,7 @@
 #include "..\DataTypes.h"
 
 bool compareCardColour(const std::shared_ptr<SMJCard>& a, const std::shared_ptr<SMJCard>& b);
+bool compareBooster(const Tome_Booster* a, const Tome_Booster* b);
 
 class Draft_Game
 {
