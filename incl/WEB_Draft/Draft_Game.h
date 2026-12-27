@@ -41,6 +41,7 @@ public:
 	void FixCardsOfPlayer();
 	int Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJCard> BC);
 	int SetNextPlayerInBooster(Tome_Booster* TB);
+	std::string RuleText();
 	
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }

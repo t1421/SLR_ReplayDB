@@ -65,7 +65,7 @@ public:
 	BoosterBar() {
 		resize(Wt::WLength(100, Wt::LengthUnit::Percentage), 14);
 		setOverflow(Wt::Overflow::Hidden);
-		decorationStyle().setBackgroundColor(Wt::WColor("#dddddd"));
+		decorationStyle().setBackgroundColor(Wt::WColor("#999999"));
 
 		done = addPart("#4caf50", "Booster Done");
 		ready = addPart("#ff9800", "Booster To Do");

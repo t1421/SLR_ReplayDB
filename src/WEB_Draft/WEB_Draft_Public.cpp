@@ -20,6 +20,8 @@ WEB_Draft_Public::WEB_Draft_Public(WEB_Container_Draft*Con_) : Con(Con_)
 	waLink = new Wt::WAnchor();
 	waLink->setText("<h5> PublicLink </h5>");
 
+	wtRules = new Wt::WText("");
+
 	MISD("#X");
 	wtInfos = new Wt::WTable();
 	wtTabelle = new Wt::WTable();
@@ -28,7 +30,11 @@ WEB_Draft_Public::WEB_Draft_Public(WEB_Container_Draft*Con_) : Con(Con_)
 
 	cMain = new Wt::WContainerWidget();	
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtGameID)));
-	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(waLink)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(waLink)));	
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<H4> Event Rules </H4>"))));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtRules)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtInfos)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelle)));
@@ -38,10 +44,17 @@ WEB_Draft_Public::WEB_Draft_Public(WEB_Container_Draft*Con_) : Con(Con_)
 	wtInfos->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total Picks done"))));
 	wtInfos->elementAt(0, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total Ready to picks"))));
 	wtInfos->elementAt(0, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Total Waiting for othere Players"))));
+	
+	wtInfos->columnAt(0)->setWidth(Card_Size_X * 2);
+	wtInfos->columnAt(1)->setWidth(Card_Size_X * 4);
+	wtInfos->columnAt(2)->setWidth(Card_Size_X * 2);
 
-	wtInfos->columnAt(0)->setWidth(Card_Size_X * 3);
-	wtInfos->columnAt(1)->setWidth(Card_Size_X * 3);
-	wtInfos->columnAt(2)->setWidth(Card_Size_X * 3);
+	wtInfos->elementAt(1, 0)->setContentAlignment(Wt::AlignmentFlag::Left);
+	wtInfos->elementAt(1, 1)->setContentAlignment(Wt::AlignmentFlag::Center);
+	wtInfos->elementAt(1, 2)->setContentAlignment(Wt::AlignmentFlag::Right);
+	wtInfos->elementAt(0, 0)->setContentAlignment(Wt::AlignmentFlag::Left);
+	wtInfos->elementAt(0, 1)->setContentAlignment(Wt::AlignmentFlag::Center);
+	wtInfos->elementAt(0, 2)->setContentAlignment(Wt::AlignmentFlag::Right);
 
 	TotalBar = wtInfos->elementAt(2, 0)->addWidget(std::make_unique<BoosterBar>());
 	wtInfos->elementAt(2, 0)->setColumnSpan(3);
@@ -68,8 +81,10 @@ void WEB_Draft_Public::WRefresh()
 
 	wtGameID->setText("<h4> Game ID: " + Con->DG->sGameID + "</h4>");
 	std::stringstream sLink;
-	sLink << Bro->L->sWebTome << "?gameID=" << Con->DG->sGameID;
+	sLink << Bro->L->sWebDraft << "?gameID=" << Con->DG->sGameID;
 	waLink->setLink(Wt::WLink(sLink.str()));
+
+	wtRules->setText(Con->DG->RuleText());
 
 	unsigned int iPicksDone = 0;
 	unsigned int iToPicks = 0;
@@ -84,8 +99,12 @@ void WEB_Draft_Public::WRefresh()
 	wtTabelle->elementAt(iRow, 3)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Waiting"))));
 	wtTabelle->columnAt(0)->setWidth(Card_Size_X * 3);
 	wtTabelle->columnAt(1)->setWidth(Card_Size_X * 2);
-	wtTabelle->columnAt(2)->setWidth(Card_Size_X * 2);
-	wtTabelle->columnAt(2)->setWidth(Card_Size_X * 2);
+	wtTabelle->columnAt(2)->setWidth(Card_Size_X * 1);
+	wtTabelle->columnAt(3)->setWidth(Card_Size_X * 2);
+	
+	wtTabelle->elementAt(iRow, 1)->setContentAlignment(Wt::AlignmentFlag::Left);
+	wtTabelle->elementAt(iRow, 2)->setContentAlignment(Wt::AlignmentFlag::Center);
+	wtTabelle->elementAt(iRow, 3)->setContentAlignment(Wt::AlignmentFlag::Right);
 
 	for (auto P : Con->DG->vPlayer)
 	{
@@ -94,6 +113,9 @@ void WEB_Draft_Public::WRefresh()
 		wtTabelle->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iPicksDone)))));
 		wtTabelle->elementAt(iRow, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iToPicks)))));
 		wtTabelle->elementAt(iRow, 3)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iWaitingPicks)))));
+		wtTabelle->elementAt(iRow, 1)->setContentAlignment(Wt::AlignmentFlag::Left);
+		wtTabelle->elementAt(iRow, 2)->setContentAlignment(Wt::AlignmentFlag::Center);
+		wtTabelle->elementAt(iRow, 3)->setContentAlignment(Wt::AlignmentFlag::Right);
 
 		TempBar = wtTabelle->elementAt(++iRow, 1)->addWidget(std::make_unique<BoosterBar>());
 		wtTabelle->elementAt(iRow, 1)->setColumnSpan(3);

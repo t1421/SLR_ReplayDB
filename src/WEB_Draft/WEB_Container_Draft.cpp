@@ -165,72 +165,27 @@ void WEB_Container_Draft::processChatEvent(const MISEvent& event)
 		return;
 	}
 
-	/*
-	if (event.Value2_ == "booster" && WEB_Toolbar::sToolbar->currentIndex() == 1)
+	
+	if (event.Value2_ == "progress" && WEB_Toolbar::sToolbar->currentIndex() == 1)
 	{
-		if (Public->WEB_Toolbar::sToolbar->currentIndex() == 0
-			&& Bro->vTomeGames[BroGameID]->bTapShowBoosterPerPlayer //nur wen opend boosters
-			&& Bro->vTomeGames[BroGameID]->bTapShowPlayer)
-			Public->PP->WRefresh();
-		if (Public->WEB_Toolbar::sToolbar->currentIndex() == 1
-			&& Bro->vTomeGames[BroGameID]->bTapShowBooster)
-			Public->PB->WRefresh();
-		if (Public->WEB_Toolbar::sToolbar->currentIndex() == 2
-			&& Bro->vTomeGames[BroGameID]->bTapShowCards)
-			Public->PC->WRefresh();
-		if (WEB_Toolbar::sToolbar->currentIndex() == 1)
-			Public->WRefresh();
-		if (Public->WEB_Toolbar::sToolbar->currentIndex() == 2
-			&& Bro->vTomeGames[BroGameID]->bTapShowBoosterPerPlayer)
-			Public->PPB->WRefresh();
-		}
-	if (event.Value2_ == "player")
+		DPub->WRefresh();
+	}
+	if (event.Value2_ == "progress" && WEB_Toolbar::sToolbar->currentIndex() == 2 && event.Value3_ == sParamPlayerID)
 	{
-		if (WEB_Toolbar::sToolbar->currentIndex() == 1
-			&& Public->WEB_Toolbar::sToolbar->currentIndex() == 0
-			&& Bro->vTomeGames[BroGameID]->bTapShowPlayer)
-			Public->PP->WRefresh();
-		if (Public->WEB_Toolbar::sToolbar->currentIndex() == 1
-			&& Bro->vTomeGames[BroGameID]->bTapShowBooster)
-			Public->PB->WRefresh();
-		if (WEB_Toolbar::sToolbar->currentIndex() == 1
-			&& Public->WEB_Toolbar::sToolbar->currentIndex() == 2
-			&& Bro->vTomeGames[BroGameID]->bTapShowCards)
-			Public->PC->WRefresh();
-		if (WEB_Toolbar::sToolbar->currentIndex() == 1
-			&& Public->WEB_Toolbar::sToolbar->currentIndex() == 3
-			&& Bro->vTomeGames[BroGameID]->bTapShowBoosterPerPlayer)
-			Public->PPB->WRefresh();
-		if (WEB_Toolbar::sToolbar->currentIndex() == 1)
-			Public->WRefresh();
-		if (WEB_Toolbar::sToolbar->currentIndex() == 2)
-			//&& getPlayerID() == event.Value3_
-			Player->WRefresh();
-
+		DPla->RefreshInfos();
+		if (DPla->wtBooster->columnCount() < 8)DPla->RefreshBooster();
 	}
 	if (event.Value2_ == "global")
 		switch (WEB_Toolbar::sToolbar->currentIndex())
 		{
-		case 1: 
-			Public->WRefresh();
-			switch (Public->WEB_Toolbar::sToolbar->currentIndex())
-			{
-			case 0: Public->PP->WRefresh();	 break;
-			case 1: Public->PB->WRefresh();	 break;
-			case 2: Public->PC->WRefresh();	 break;
-			case 3: Public->PPB->WRefresh(); break;
-			}
+		case 1:
+			DPub->WRefresh();			
 			break;
 		case 2:
-			Player->WRefresh();
+			DPla->WRefresh();
 			break;
 		}
-
-	if (event.Value2_ == "playerScreen" && WEB_Toolbar::sToolbar->currentIndex() == 2)
-		if (event.Value3_ == getPlayerID())
-			Player->WRefresh();
-
-			*/
+	
 	WApplication *app = WApplication::instance();
 	app->triggerUpdate();
 

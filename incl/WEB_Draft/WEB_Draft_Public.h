@@ -17,6 +17,8 @@ public:
 	Wt::WText *wtGameID;
 	Wt::WAnchor *waLink;
 
+	Wt::WText* wtRules;
+
 	Wt::WTable* wtInfos;
 	Wt::WTable* wtTabelle;
 

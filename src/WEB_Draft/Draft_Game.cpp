@@ -343,14 +343,17 @@ int Draft_Game::Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJ
 	std::sort(P->Deck.begin(), P->Deck.end(), compareCardColour);
 
 	auto PP = getPlayer(TB->NextDraftPullPlayer);
-	switch (refresh)
+	// Update next player
+	if (refresh == 2 && PP != NULL)
 	{
-		// Update next player
-	case 2:
 		PP->iToPicks++;
 		PP->iWaitingPicks--;
-		//Update own player
-	case 1:
+		P->iPicksDone++;
+		P->iToPicks--;
+	}
+	//Update own player
+	if(refresh==1)
+	{
 		P->iPicksDone++;
 		P->iToPicks--;
 	}
@@ -394,4 +397,15 @@ Player* Draft_Game::getPlayer(long long PlayerID)
 	for (auto& P : vPlayer)
 		if (P->PlayerID == PlayerID) return P;
 	return nullptr;
+}
+
+std::string Draft_Game::RuleText()
+{
+	MISS;
+	std::stringstream ssOUT;
+	ssOUT << "Each player gets " << vBoosters.size() / vPlayer.size() << " Booster. ";
+	ssOUT << "You pick " << iAmountCardsFromBoosterForPlayer << " cards before passing it on. ";
+	ssOUT << "After " << iAmountCardsFromBoosterBeforBurn << " picks of a booster, it gets removed.";
+	MISE;
+	return ssOUT.str();
 }

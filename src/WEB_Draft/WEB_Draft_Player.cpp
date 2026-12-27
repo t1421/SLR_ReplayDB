@@ -28,6 +28,7 @@ WEB_Draft_Player::WEB_Draft_Player(WEB_Container_Draft *Con_) : Con(Con_)
 	wtGameID = new Wt::WText("");
 	wtPlayerID = new Wt::WText("");
 	cMain = new Wt::WContainerWidget();
+	wtRules = new Wt::WText("");
 
 	wtInfos = new Wt::WTable();
 	wtBooster = new Wt::WTable();
@@ -57,18 +58,24 @@ WEB_Draft_Player::WEB_Draft_Player(WEB_Container_Draft *Con_) : Con(Con_)
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtGameID)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtPlayerID)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(waLink)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<H4> Event Rules </H4>"))));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtRules)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtInfos)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtBooster)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtCards)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtFilter)));
 	
 	MISD("#2");
 
-	wlFilter->setWidth(Card_Size_X * 7);
-	wlDeckCode->setWidth(Card_Size_X * 7);
-	wlDeckCodeReturn->setWidth(Card_Size_X * 7);
+	wlFilter->setWidth(Card_Size_X * 6);
+	wlDeckCode->setWidth(Card_Size_X * 6);
+	wlDeckCodeReturn->setWidth(Card_Size_X * 6);
 	wtFilter->columnAt(0)->setWidth(Card_Size_X * 2);
-	wtFilter->columnAt(1)->setWidth(Card_Size_X * 7);
+	wtFilter->columnAt(1)->setWidth(Card_Size_X * 6);
 
 	wlDeckCode->changed().connect([=]
 		{
@@ -137,14 +144,14 @@ void WEB_Draft_Player::WRefresh()
 	sLink << Bro->L->sWebDraft << "?gameID=" + Con->DG->sGameID + "&playerID=" + Con->sParamPlayerID;
 	waLink->setLink(Wt::WLink(sLink.str()));
 
+	wtRules->setText(Con->DG->RuleText());
+
 	MISD("#1");
 	RefreshInfos();
 	RefreshBooster();
 	RefreshCards();
-
-	MISD("#2");
-
 	wlFilter->setText(FilterOfPlayer());
+	MISD("#2");	
 
 	MISE;
 }
@@ -172,9 +179,16 @@ void WEB_Draft_Player::RefreshInfos()
 	wtInfos->elementAt(1, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iToPicks)))));
 	wtInfos->elementAt(1, 2)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(P->iWaitingPicks)))));
 
-	wtInfos->columnAt(0)->setWidth(Card_Size_X * 3);
-	wtInfos->columnAt(1)->setWidth(Card_Size_X * 3);
-	wtInfos->columnAt(2)->setWidth(Card_Size_X * 3);
+	wtInfos->columnAt(0)->setWidth(Card_Size_X * 2);
+	wtInfos->columnAt(1)->setWidth(Card_Size_X * 4);
+	wtInfos->columnAt(2)->setWidth(Card_Size_X * 2);
+
+	wtInfos->elementAt(1, 0)->setContentAlignment( Wt::AlignmentFlag::Left);
+	wtInfos->elementAt(1, 1)->setContentAlignment( Wt::AlignmentFlag::Center);
+	wtInfos->elementAt(1, 2)->setContentAlignment( Wt::AlignmentFlag::Right);
+	wtInfos->elementAt(0, 0)->setContentAlignment( Wt::AlignmentFlag::Left);
+	wtInfos->elementAt(0, 1)->setContentAlignment( Wt::AlignmentFlag::Center);
+	wtInfos->elementAt(0, 2)->setContentAlignment( Wt::AlignmentFlag::Right);
 
 	BoosterBar *bar = wtInfos->elementAt(2, 0)->addWidget(std::make_unique<BoosterBar>());
 	wtInfos->elementAt(2, 0)->setColumnSpan(3);
@@ -186,52 +200,101 @@ void WEB_Draft_Player::RefreshInfos()
 void WEB_Draft_Player::RefreshBooster()
 {
 	MISS;
-	unsigned int iCol = 0;
 	wtBooster->clear();
-
-	for (auto B : Con->DG->vBoosters)if (B->NextDraftPullPlayer == atoi(Con->sParamPlayerID.c_str()))
+	if (!Con->DG->bStartDraft)
 	{
-		for (auto C : B->vCards)
-		{
-			//If already pulled by a player the hide
-			if (C->PlayerID != -1)
-			{
-				wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
-					DrawImg(Bro->J->GetImage(
-						0,
-						3,
-						3,
-						Big,
-						false),
-						Card_Size_X, Card_Size_Y
-					))));
-				wtBooster->moveColumn(iCol, 0);
-			}
-			else
-			{
-				wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
-					DrawImg(Bro->J->GetImage(
-						C->cardId,
-						3,
-						3,
-						Big,
-						false),
-						Card_Size_X, Card_Size_Y
-					))));
-				dynamic_cast<Wt::WImage*>(wtBooster->elementAt(0, iCol)->widget(0))->clicked().connect(std::bind( [=]() {
-					
-					//Return = 0 Local refresh
-					//return = 1 last card from booster
-					//return = 2 Booster gost to next player
-					Con->DG->Pull(B->NextDraftPullPlayer, B, C);
-					RefreshBooster();
-					}));
-			}			
-			iCol++;
-		}
-		break;
+		wtBooster->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<H3> Waiting for Event to Start </H3>"))));
+		MISEA("Not Started");
+		return;		
 	}
 
+	unsigned int iCol = 0;
+
+	auto P = Con->DG->getPlayer(atoi(Con->sParamPlayerID.c_str()));
+	if (P->iToPicks > 0)
+	{
+		for (auto B : Con->DG->vBoosters)if (B->NextDraftPullPlayer == P->PlayerID)
+		{
+			//If already pulled by a player the hide + at the start
+			for (auto C : B->vCards)
+				if (C->PlayerID != -1)
+				{
+					wtBooster->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+						DrawImg(Bro->J->GetImage(
+							0,
+							3,
+							3,
+							Big,
+							false),
+							Card_Size_X, Card_Size_Y
+						))));
+				}
+			MISD(2);
+			for (auto C : B->vCards)
+				if (C->PlayerID == -1)
+				{
+					MISD(22);
+					wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+						DrawImg(Bro->J->GetImage(
+							C->cardId,
+							3,
+							3,
+							Big,
+							false),
+							Card_Size_X, Card_Size_Y
+						))));
+					MISD(23);
+					dynamic_cast<Wt::WImage*>(wtBooster->elementAt(0, iCol)->widget(0))->clicked().connect(std::bind([=]() {
+
+						//Return = 0 Local refresh
+						//return = 1 last card from booster
+						//return = 2 Booster gost to next player
+						switch(Con->DG->Pull(B->NextDraftPullPlayer, B, C))
+						{
+						case 2:
+							RefreshBooster();
+							Bro->postChatEventMIS(Con->DG->sGameID, "progress",std::to_string(B->NextDraftPullPlayer));
+							break;
+						case 0:
+							wtBooster->elementAt(0, iCol)->clear();
+							wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+								DrawImg(Bro->J->GetImage(
+									0,
+									3,
+									3,
+									Big,
+									false),
+									Card_Size_X, Card_Size_Y
+								))));
+							break;
+						case 1:
+							RefreshBooster();
+							Bro->postChatEventMIS(Con->DG->sGameID, "progress", std::to_string(B->NextDraftPullPlayer));
+							break;
+						}
+						MISD(24);
+						RefreshCards();
+						FilterOfPlayer();
+						RefreshInfos();
+						wlFilter->setText(FilterOfPlayer());
+						MISD(25);
+						}));
+					iCol++;
+				}
+			MISD(3);
+			break;
+		}
+	}
+	else if (P->iWaitingPicks > 0)
+	{
+		wtBooster->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<H3> Waiting for othere Players - stand by ... </H3>"))));		
+	}
+	else if (P->iWaitingPicks == 0)
+	{
+		wtBooster->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<H3> All done - time to build a deck </H3>"))));
+	}
+	MISD(100);
+	wtBooster->rowAt(0)->setHeight(Card_Size_Y);
 	MISE;
 }
 
@@ -259,10 +322,10 @@ void WEB_Draft_Player::RefreshCards()
 						3,
 						Big,
 						false),
-						Card_Size_X / 1.6, Card_Size_Y / 1.6
+						Card_Size_X / 3 * 2, Card_Size_Y / 3 * 2
 					))));
 
-				if (iCol == 16)
+				if (iCol == 12)
 				{
 					iCol = 0;
 					iRow++;

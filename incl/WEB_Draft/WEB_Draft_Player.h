@@ -23,16 +23,18 @@ public:
 	Wt::WText *wtPlayerID;
 
 	Wt::WAnchor *waLink;
+	Wt::WText* wtRules;
 
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
 	void WRefresh();
+	void RefreshInfos();
+	void RefreshBooster();
 private:
 	WEB_Container_Draft*Con;
 
-	void RefreshInfos();
-	void RefreshBooster();
+
 	void RefreshCards();
 
 	std::string FilterOfPlayer();

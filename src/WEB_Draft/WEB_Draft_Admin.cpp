@@ -123,18 +123,21 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Amount of cards from one Booster befor it gets removed"))));
 	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcAmountCardsFromBoosterBeforBurn)));
 	iRow++;
-	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Start Draft"))));
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Start Draft (You cant change the Main settings afterwards)"))));
 	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcStartDraft)));
 	iRow++;
 
-
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h4> Booster Settings </h4>"))));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelleBoosterSettings)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h4> Player Settings </h4>"))));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabellePlayer)));	
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbAddPlayer)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbGenerateBoosters)));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wbSave)));
+	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 
 	MISD("#3");
 
@@ -159,30 +162,41 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 
 	MISD("#4");
 
+	wcStartDraft->clicked().connect(std::bind([=]() {
+		Con->DG->bStartDraft = wcStartDraft->isChecked();
+		WRefresh();
+		Con->DG->bSaveGame();
+		Bro->postChatEventMIS(Con->DG->sGameID, "global");
+		}));
 	wbSave->clicked().connect(std::bind([=]() {	
 		WRefresh();
 		Con->DG->bSaveGame();
+		Bro->postChatEventMIS(Con->DG->sGameID, "global");
 		}));
 	wbAddPlayer->clicked().connect(std::bind([=]() {
 		Con->DG->AddPlayer();
 		Con->DG->FixCardsOfPlayer();
 		WRefresh();
+		Bro->postChatEventMIS(Con->DG->sGameID, "global");
 		Con->DG->bSaveGame();
 	}));
 	wbGenerateBoosters->clicked().connect(std::bind([=]() {
 		CreateBoosters();
 		WRefresh();
+		Bro->postChatEventMIS(Con->DG->sGameID, "global");
 		Con->DG->bSaveGame();
 		}));
 	wcAmountCardsFromBoosterForPlayer->changed().connect(std::bind([=]() {
 		Con->DG->iAmountCardsFromBoosterForPlayer = atoi(WSTRINGtoSTRING(wcAmountCardsFromBoosterForPlayer->currentText()).c_str());
 		UpdateCombo();
 		Con->DG->FixCardsOfPlayer();
+		Bro->postChatEventMIS(Con->DG->sGameID, "global");
 		Con->DG->bSaveGame();
 		}));
 	wcAmountCardsFromBoosterBeforBurn->changed().connect(std::bind([=]() {
 		Con->DG->iAmountCardsFromBoosterBeforBurn = atoi(WSTRINGtoSTRING(wcAmountCardsFromBoosterBeforBurn->currentText()).c_str());
 		Con->DG->FixCardsOfPlayer();
+		Bro->postChatEventMIS(Con->DG->sGameID, "global");
 		Con->DG->bSaveGame();
 		}));
 	
@@ -196,7 +210,8 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Mesage"))));
 	wtTabellePlayer->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Link"))));
 
-	wtTabellePlayer->columnAt(1)->setWidth(400);
+	wtTabellePlayer->columnAt(0)->setWidth(200);
+	wtTabellePlayer->columnAt(1)->setWidth(500);
 
 	wtTempTable->columnAt(0)->setWidth(Card_Size_X * 7);
 	wtTempTable->columnAt(1)->setWidth(Card_Size_X * 2);
@@ -289,9 +304,19 @@ void WEB_Draft_Admin::FixAndSavePlayer()
 				for (std::vector<Tome_Booster*>::iterator it = Con->DG->vBoosters.begin(); it != Con->DG->vBoosters.end();)
 					if (iDP->PlayerID == (*it)->FirstDraftPlayer)
 					{
+						//Wenn SPieler war haup Booster geber, dan löschen
 						Con->DG->vBoosters.erase(it);
 					}
-					else  ++it;
+					else
+					{
+						//Wenn spieler bereits karten gepickt hat, reset
+						for (auto C : (*it)->vCards)
+							if (iDP->PlayerID == C->PlayerID)C->PlayerID == -1;
+
+						//Wen spieler eien karten picken sollte, dan next
+						if (iDP->PlayerID == (*it)->NextDraftPullPlayer)Con->DG->SetNextPlayerInBooster((*it));
+						++it;
+					}
 				//Remove Player
 				for (std::vector<Player*>::iterator it = Con->DG->vPlayer.begin(); it != Con->DG->vPlayer.end();)
 					if (iDP->PlayerID == (*it)->PlayerID)
@@ -303,7 +328,7 @@ void WEB_Draft_Admin::FixAndSavePlayer()
 				Con->DG->FixCardsOfPlayer();
 				WRefresh();
 				Con->DG->bSaveGame();
-				Bro->postChatEventMIS(Con->DG->sGameID, "player");				
+							
 				}));
 
 			Tabel_Player[Tabel_Player.size() - 1]->wbMes->clicked().connect(std::bind([=]() {
@@ -467,7 +492,7 @@ void WEB_Draft_Admin::FixAndSaveDraftBooster()
 			//FixAndSavePlayer();
 			WRefresh();
 			Con->DG->bSaveGame();
-			Bro->postChatEventMIS(Con->DG->sGameID, "DraftBooster");
+			
 			}));
 
 		iRow += 2;
