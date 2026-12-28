@@ -500,7 +500,7 @@ void WEB_Rank::WRefresh()
 
 			break;
 		case 23:
-			WR->AddIMG(wtTabelle->elementAt(i + 1, 3),"Rank/" + std::to_string(switchRank(vListe[i].Stamps[5])));
+			WR->AddIMG(wtTabelle->elementAt(i + 1, 3),"RankPVE/" + std::to_string(switchRank(vListe[i].Stamps[5])));
 			wtTabelle->elementAt(i + 1, 4)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(vListe[i].Stamps[3] / 4)))));
 			wtTabelle->elementAt(i + 1, 5)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(vListe[i].Stamps[4] / 4)))));
 			break;
