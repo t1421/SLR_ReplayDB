@@ -184,6 +184,12 @@ struct Tome_Booster
 	unsigned int iLfdnr;
 	long long FirstDraftPlayer;
 	long long NextDraftPullPlayer;
+	unsigned int toPick()
+	{
+		unsigned int iReturn = 0;
+		for (auto C : vCards)if (C->PlayerID == -1)iReturn++;
+		return iReturn;
+	}
 	/*
 	~Tome_Booster() {
 		for (auto card : vCards) {

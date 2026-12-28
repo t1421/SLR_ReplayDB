@@ -108,6 +108,8 @@ bool Draft_Game::bLoadGame(std::string _sGameID)
 			if (INI_Value_Check(line, "AmountCardsFromBoosterForPlayer"))iAmountCardsFromBoosterForPlayer = atoi(line.c_str());
 			if (INI_Value_Check(line, "AmountCardsFromBoosterBeforBurn"))iAmountCardsFromBoosterBeforBurn = atoi(line.c_str());
 			if (INI_Value_Check(line, "StartDraft"))bStartDraft = atoi(line.c_str());
+			if (INI_Value_Check(line, "RestrictedMode"))bRestrictedMode = atoi(line.c_str());
+			
 
 			//Booster Settings
 			if (INI_Value_Check(line, "BS"))			
@@ -191,6 +193,9 @@ void Draft_Game::Init()
 	iAmountCardsFromBoosterForPlayer = 1;
 	iAmountCardsFromBoosterBeforBurn = 8;
 	bStartDraft = false;
+	bRestrictedMode = false;
+	iRestrictedCounter = 8;
+
 	for (auto B : Bro->J->EnumBoosters)	
 		BoostersSettings.push_back(std::make_pair(B.first,0)); 	
 
@@ -226,6 +231,8 @@ bool Draft_Game::bSaveGame()
 		ofFile << "AmountCardsFromBoosterForPlayer="<< iAmountCardsFromBoosterForPlayer << "\n";
 		ofFile << "AmountCardsFromBoosterBeforBurn=" << iAmountCardsFromBoosterBeforBurn << "\n";
 		ofFile << "StartDraft=" << bStartDraft << "\n";
+		ofFile << "RestrictedMode=" << bRestrictedMode << "\n";
+		
 		
 		for (auto B : BoostersSettings)
 			ofFile << "BS=" << B.first << ";" << B.second << ";\n";
@@ -301,9 +308,8 @@ int Draft_Game::iGetPlayerIndex(unsigned long long iPlayerID)
 void Draft_Game::FixCardsOfPlayer()
 {
 	MISS;
-	MISD(vBoosters.size());
-	MISD(vPlayer.size());
-	MISD(iAmountCardsFromBoosterBeforBurn);
+	
+
 	for (auto P : vPlayer)
 	{
 		P->Deck.clear();
@@ -318,7 +324,7 @@ void Draft_Game::FixCardsOfPlayer()
 				{
 					P->Deck.push_back(C);
 					P->iPicksDone++;
-				}
+				}			
 		}
 		P->iPicksDone = P->iPicksDone / iAmountCardsFromBoosterForPlayer;		
 		P->iWaitingPicks = (vBoosters.size() / vPlayer.size() * iAmountCardsFromBoosterBeforBurn / iAmountCardsFromBoosterForPlayer)
@@ -331,7 +337,23 @@ void Draft_Game::FixCardsOfPlayer()
 		MISD(P->iWaitingPicks);
 		std::sort(P->Deck.begin(), P->Deck.end(), compareCardColour);
 	}
+	UpdateRestrictedCounter();
 	MISE;
+}
+
+bool Draft_Game::UpdateRestrictedCounter()
+{
+	MISS;
+	unsigned int iRestrictedCounterNew = 0;
+	for (auto B : vBoosters)iRestrictedCounterNew = max(iRestrictedCounterNew, B->toPick());
+	if (iRestrictedCounter != iRestrictedCounterNew)
+	{
+		iRestrictedCounter = iRestrictedCounterNew;
+		MISEA("Full Update");
+		return true;
+	}
+	MISEA("No Change");
+	return false;
 }
 
 
@@ -353,7 +375,7 @@ int Draft_Game::Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJ
 
 	auto PP = getPlayer(TB->NextDraftPullPlayer);
 	// Update next player
-	if (refresh == 2 && PP != NULL)
+	if (refresh >= 2 && PP != NULL)
 	{
 		PP->iToPicks++;
 		PP->iWaitingPicks--;
@@ -393,6 +415,7 @@ int Draft_Game::SetNextPlayerInBooster(Tome_Booster* TB)
 			TB->NextDraftPullPlayer = vPlayer[(i + 1) % vPlayer.size()]->PlayerID;
 			MISEA("next Player");
 			std::sort(vBoosters.begin(), vBoosters.end(), compareBooster);
+			if(bRestrictedMode)if(UpdateRestrictedCounter())return 3;
 			return 2;
 		}
 	}

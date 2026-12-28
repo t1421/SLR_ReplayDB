@@ -20,6 +20,7 @@ public:
 	Wt::WComboBox* wcAmountCardsFromBoosterForPlayer;
 	Wt::WComboBox* wcAmountCardsFromBoosterBeforBurn;
 	Wt::WCheckBox* wcStartDraft;
+	Wt::WCheckBox* wcRestrictedMode;
 		
 	Wt::WText *wtGameID;
 	Wt::WText *wtAdminID;

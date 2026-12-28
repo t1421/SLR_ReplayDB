@@ -174,7 +174,8 @@ void WEB_Container_Draft::processChatEvent(const MISEvent& event)
 	{
 		DPub->WRefresh();
 	}
-	if (event.Value2_ == "progress" && WEB_Toolbar::sToolbar->currentIndex() == 2 && event.Value3_ == sParamPlayerID)
+	if (   event.Value2_ == "progress" && WEB_Toolbar::sToolbar->currentIndex() == 2 && event.Value3_ == sParamPlayerID
+		|| event.Value2_ == "progress" && WEB_Toolbar::sToolbar->currentIndex() == 2 && event.Value3_ == "ALL")
 	{
 		DPla->RefreshInfos();
 		if (DPla->wtBooster->columnCount() < 8)DPla->RefreshBooster();

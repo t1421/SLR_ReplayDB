@@ -209,80 +209,104 @@ void WEB_Draft_Player::RefreshBooster()
 	}
 
 	unsigned int iCol = 0;
+	bool bRestrictedWait = true;
 
 	auto P = Con->DG->getPlayer(atoi(Con->sParamPlayerID.c_str()));
 	if (P->iToPicks > 0)
 	{
-		for (auto B : Con->DG->vBoosters)if (B->NextDraftPullPlayer == P->PlayerID)
+		for (auto B : Con->DG->vBoosters)
 		{
-			//If already pulled by a player the hide + at the start
-			for (auto C : B->vCards)
-				if (C->PlayerID != -1)
+			if (B->NextDraftPullPlayer == P->PlayerID)
+			{
+				if (Con->DG->bRestrictedMode)
 				{
-					wtBooster->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
-						DrawImg(Bro->J->GetImage(
-							0,
-							3,
-							3,
-							Big,
-							false),
-							Card_Size_X, Card_Size_Y
-						))));
+					MISD("XXX1");
+					MISD(B->toPick());
+					MISD(Con->DG->iRestrictedCounter);
+					MISD(Con->DG->iAmountCardsFromBoosterForPlayer);
+					if (B->toPick() <= Con->DG->iRestrictedCounter - Con->DG->iAmountCardsFromBoosterForPlayer)continue;
+					bRestrictedWait = false;
+					MISD("XXX2");
 				}
-			MISD(2);
-			for (auto C : B->vCards)
-				if (C->PlayerID == -1)
-				{
-					MISD(22);
-					wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
-						DrawImg(Bro->J->GetImage(
-							C->cardId,
-							3,
-							3,
-							Big,
-							false),
-							Card_Size_X, Card_Size_Y
-						))));
-					MISD(23);
-					dynamic_cast<Wt::WImage*>(wtBooster->elementAt(0, iCol)->widget(0))->clicked().connect(std::bind([=]() {
+				MISD("XXX3");
+				//If already pulled by a player the hide + at the start
+				for (auto C : B->vCards)
+					if (C->PlayerID != -1)
+					{
+						wtBooster->elementAt(0, iCol++)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+							DrawImg(Bro->J->GetImage(
+								0,
+								3,
+								3,
+								Big,
+								false),
+								Card_Size_X, Card_Size_Y
+							))));
+					}
+				MISD("XXX4");
+				for (auto C : B->vCards)
+					if (C->PlayerID == -1)
+					{
+						MISD(22);
+						wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+							DrawImg(Bro->J->GetImage(
+								C->cardId,
+								3,
+								3,
+								Big,
+								false),
+								Card_Size_X, Card_Size_Y
+							))));
+						MISD(23);
+						dynamic_cast<Wt::WImage*>(wtBooster->elementAt(0, iCol)->widget(0))->clicked().connect(std::bind([=]() {
 
-						//Return = 0 Local refresh
-						//return = 1 last card from booster
-						//return = 2 Booster gost to next player
-						switch(Con->DG->Pull(B->NextDraftPullPlayer, B, C))
-						{
-						case 2:
-							RefreshBooster();
-							Bro->postChatEventMIS(Con->DG->sGameID, "progress",std::to_string(B->NextDraftPullPlayer));
-							break;
-						case 0:
-							wtBooster->elementAt(0, iCol)->clear();
-							wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
-								DrawImg(Bro->J->GetImage(
-									0,
-									3,
-									3,
-									Big,
-									false),
-									Card_Size_X, Card_Size_Y
-								))));
-							break;
-						case 1:
-							RefreshBooster();
-							Bro->postChatEventMIS(Con->DG->sGameID, "progress", std::to_string(B->NextDraftPullPlayer));
-							break;
-						}
-						MISD(24);
-						RefreshCards();
-						FilterOfPlayer();
-						RefreshInfos();
-						wlFilter->setText(FilterOfPlayer());
-						MISD(25);
-						}));
-					iCol++;
-				}
-			MISD(3);
-			break;
+							//Return = 0 Local refresh
+							//return = 1 last card from booster
+							//return = 2 Booster gost to next player
+							//return = 3 Restrigted Number has been decresed
+							switch (Con->DG->Pull(B->NextDraftPullPlayer, B, C))
+							{
+							case 3:
+								RefreshBooster();
+								Bro->postChatEventMIS(Con->DG->sGameID, "progress", "ALL");
+								break;
+							case 2:
+								RefreshBooster();
+								Bro->postChatEventMIS(Con->DG->sGameID, "progress", std::to_string(B->NextDraftPullPlayer));
+								break;
+							case 0:
+								wtBooster->elementAt(0, iCol)->clear();
+								wtBooster->elementAt(0, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(
+									DrawImg(Bro->J->GetImage(
+										0,
+										3,
+										3,
+										Big,
+										false),
+										Card_Size_X, Card_Size_Y
+									))));
+								break;
+							case 1:
+								RefreshBooster();
+								Bro->postChatEventMIS(Con->DG->sGameID, "progress", std::to_string(B->NextDraftPullPlayer));
+								break;
+							}
+							MISD(24);
+							RefreshCards();
+							FilterOfPlayer();
+							RefreshInfos();
+							wlFilter->setText(FilterOfPlayer());
+							MISD(25);
+							}));
+						iCol++;
+					}
+				MISD("XXX5");
+				break;
+			}
+		}
+		if (Con->DG->bRestrictedMode && bRestrictedWait)
+		{
+			wtBooster->elementAt(0, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<H3> Waiting for othere Players to finish there bulk - stand by ... </H3>"))));
 		}
 	}
 	else if (P->iWaitingPicks > 0)

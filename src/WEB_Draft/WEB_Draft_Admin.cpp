@@ -99,6 +99,8 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	wcAmountCardsFromBoosterForPlayer = new Wt::WComboBox();
 	wcAmountCardsFromBoosterBeforBurn = new Wt::WComboBox();
 	wcStartDraft = new Wt::WCheckBox();
+	wcRestrictedMode = new Wt::WCheckBox();
+	
 
 	wtGameID = new Wt::WText("");
 	wtAdminID = new Wt::WText("");
@@ -126,7 +128,10 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Start Draft (You cant change the Main settings afterwards)"))));
 	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcStartDraft)));
 	iRow++;
-
+	wtTempTable->elementAt(iRow, 0)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("Give Booster to the next in bulk for each stage"))));
+	wtTempTable->elementAt(iRow, 1)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wcRestrictedMode)));
+	iRow++;
+	
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WBreak())));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText("<h4> Booster Settings </h4>"))));
 	cMain->addWidget(std::unique_ptr<Wt::WWidget>(std::move(wtTabelleBoosterSettings)));
@@ -168,6 +173,12 @@ WEB_Draft_Admin::WEB_Draft_Admin(WEB_Container_Draft *Con_) : Con(Con_)
 		Con->DG->bSaveGame();
 		Bro->postChatEventMIS(Con->DG->sGameID, "global");
 		}));
+	wcRestrictedMode->clicked().connect(std::bind([=]() {
+		Con->DG->bRestrictedMode = wcRestrictedMode->isChecked();
+		WRefresh();
+		Con->DG->bSaveGame();
+		Bro->postChatEventMIS(Con->DG->sGameID, "global");
+		}));	
 	wbSave->clicked().connect(std::bind([=]() {	
 		WRefresh();
 		Con->DG->bSaveGame();
@@ -242,6 +253,7 @@ void WEB_Draft_Admin::WRefresh()
 	wcAmountCardsFromBoosterBeforBurn->setCurrentIndex(wcAmountCardsFromBoosterBeforBurn->findText(std::to_string(Con->DG->iAmountCardsFromBoosterBeforBurn)));
 	
 	wcStartDraft->setChecked(Con->DG->bStartDraft);
+	wcRestrictedMode->setChecked(Con->DG->bRestrictedMode);
 
 	MISD("#9");
 	FixAndSavePlayer();
@@ -268,6 +280,7 @@ void WEB_Draft_Admin::WRefresh()
 		wcAmountCardsFromBoosterForPlayer->disable();
 		wcAmountCardsFromBoosterBeforBurn->disable();
 		wcStartDraft->disable();
+		wcRestrictedMode->disable();
 	}
 
 	MISE;
@@ -281,7 +294,7 @@ void WEB_Draft_Admin::FixAndSavePlayer()
 	//Add New 
 	for each (Player * iDP in Con->DG->vPlayer)
 	{
-		MISD("Start: " + std::to_string(iDP->PlayerID));
+		//MISD("Start: " + std::to_string(iDP->PlayerID));
 
 		bFound = false;
 		for each (Draft_Player_Struct * iDPS in Tabel_Player)

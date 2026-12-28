@@ -20,6 +20,8 @@ public:
 	unsigned int iAmountCardsFromBoosterForPlayer;
 	unsigned int iAmountCardsFromBoosterBeforBurn;
 	bool bStartDraft;
+	bool bRestrictedMode;
+	unsigned int iRestrictedCounter;
 
 	std::vector <Player*> vPlayer;
 	std::vector <Tome_Booster*> vBoosters;
@@ -43,7 +45,8 @@ public:
 	int Pull(long long PlayerID, Tome_Booster* TB, std::shared_ptr < SMJCard> BC);
 	int SetNextPlayerInBooster(Tome_Booster* TB);
 	std::string RuleText();
-	
+	bool UpdateRestrictedCounter();
+
 	static broker* Bro;
 	static void learnBro(broker *_Bro) { Bro = _Bro; }
 
