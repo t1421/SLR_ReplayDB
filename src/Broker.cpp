@@ -284,7 +284,7 @@ void broker::INIT()
 		ifFile.close();
 	}
 
-	fillPlayerEXP();
+	Bro->L->LoadPlayerEXP_CSV();
 	
 }
 

@@ -72,7 +72,7 @@ unsigned int WEB_Analyser_Deck::drawPlayer(unsigned int iPlayer, unsigned int &i
 	iRow++;
 	if (WA->WA_Debug)
 	{
-		wtTabelle->elementAt(iRow, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Bro->getPlayerEXP(WA->Players[iPlayer]->Name))))));
+		wtTabelle->elementAt(iRow, iCol)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(Bro->PlayerEXP[WA->Players[iPlayer]->PlayerID].iPvE_EXP)))));
 		wtTabelle->elementAt(iRow, iCol)->setColumnSpan(5);
 		iRow++;
 	}
