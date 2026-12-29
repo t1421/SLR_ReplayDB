@@ -97,6 +97,10 @@ int main(int argc, char **argv)
 			printf("P;download;[GameID] | loads R from SQL\n");
 			printf("P;dublette          | Checks if Games is alreade in MYSQL\n");
 			printf("####################|###########################################\n\n");
+
+			printf("####################|###########################################\n");
+			printf("L;EXP               | Update EXP Tabel\n");			
+			printf("####################|###########################################\n\n");
 			#endif
 		}
 		
@@ -164,6 +168,10 @@ int main(int argc, char **argv)
 				printf("%s\n", P->DublettenCheck().c_str());
 				//MISD("Return: " + P->DublettenCheck());
 			}
+		}
+		if (Checker(sbuf, "L"))
+		{
+			if (Checker(sbuf, "EXP"))L->LoadPlayerEXP_SQL();
 		}
 #endif		
 		if (Checker(sbuf, "exit"))Bro->bAktive = false;

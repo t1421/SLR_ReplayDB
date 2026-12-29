@@ -24,8 +24,6 @@
 #include <iomanip>
 #include <map>
 
-//#define BOT6LIST 0
-//#define BOTXLIST 1
 #define RankRowStamps 20
 
 #define EventsMax 24 + 1
@@ -52,6 +50,8 @@ struct SMJCard;
 struct ROW;
 struct QuestPlayer;
 struct KingGame;
+
+struct SQLPlayer;
 
 class broker
 {
@@ -111,10 +111,12 @@ public:
 
 	std::vector< QuestPlayer*> QPlayer;
 	void broker::saveQPlayer();
+#endif
 
-	std::map<std::string, int> PlayerEXP;
-	void fillPlayerEXP();
-	int getPlayerEXP(std::string sName);
+#if defined BrokerPVP || defined BrokerWeb || defined BrokerNormal
+	std::map<unsigned long long, SQLPlayer> PlayerEXP;	
+	unsigned int switchRankPvE(unsigned int iRank);
+	unsigned int switchRankPvP(unsigned int iRank);
 #endif
 
 #if defined BrokerTome || defined BrokerLotto || defined BrokerKing || defined BrokerDraft

@@ -73,6 +73,17 @@ struct Player {
 #endif 
 };
 
+struct SQLPlayer
+{
+	unsigned int iPvE_EXP = 0;
+	unsigned int iPvP_EXP = 100000;
+	unsigned int iStreamMatches = 0;
+	unsigned int iStreamWon = 0;
+	SQLPlayer() {};
+	SQLPlayer(unsigned int _iPvE_EXP, unsigned int _iPvP_EXP, unsigned int _iStreamMatches, unsigned int _iStreamWon):
+		iPvE_EXP(_iPvE_EXP), iPvP_EXP(_iPvP_EXP), iStreamMatches(_iStreamMatches), iStreamWon(_iStreamWon){};
+};
+
 struct Action {
 	unsigned long Time;
 	//unsigned long Size;

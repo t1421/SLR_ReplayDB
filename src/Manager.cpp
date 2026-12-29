@@ -133,7 +133,7 @@ void Manager::Thread_Function()
 				iSaveNr++;
 			}
 
-			for each (Player *P in RR->PlayerMatrix)SetPlayer(P->iSaveID, P->Name);
+			for each (Player *P in RR->PlayerMatrix)SetPlayer(P);
 						
 			while (RR->readDelta() != -1)
 			{
@@ -172,9 +172,11 @@ void Manager::Thread_Function()
 void Manager::ResteLiveFiles()
 {
 	MISS;
+	Player* P = new Player(0,"");
 	for (unsigned int i = 0; i < 6; i++)
-	{
-		SetPlayer(i, "");
+	{ 
+		P->iSaveID = i;
+		SetPlayer(P);
 		SetCardBack(i, 0);
 		SetActionsPerSec(i, 0);
 		for (unsigned int j = 0; j < 20; j++)
@@ -341,12 +343,31 @@ void Manager::SetActionsPerSec(unsigned int POS, unsigned int iCount)
 	MISE;
 }
 
-void Manager::SetPlayer(unsigned int POS, std::string sName)
+void Manager::SetPlayer(Player *P) //(unsigned int POS, std::string sName)
 {
 	MISS;	
-	std::ofstream  dst(Bro->L->sLivePvP_OBS_Export + "P" + std::to_string(POS) + ".txt", std::ios::binary);	
-	dst << sName;
+	std::ifstream src;
+	std::ofstream dst;
+	dst.open(Bro->L->sLivePvP_OBS_Export + "P" + std::to_string(P->iSaveID) + ".txt", std::ios::binary);
+	dst << P->Name;
 	dst.close();
+
+	dst.open(Bro->L->sLivePvP_OBS_Export + "P_StreamMatches" + std::to_string(P->iSaveID) + ".txt", std::ios::binary);
+	dst << Bro->PlayerEXP[P->PlayerID].iStreamWon << " / " << Bro->PlayerEXP[P->PlayerID].iStreamMatches ;
+	dst.close();
+	
+	src.open(Bro->L->sRankPVE + std::to_string(Bro->switchRankPvE(Bro->PlayerEXP[P->PlayerID].iPvE_EXP)) + ".png", std::ios::binary);
+	dst.open(Bro->L->sLivePvP_OBS_Export + "P_PVE" + std::to_string(P->iSaveID) + ".png", std::ios::binary);
+	dst << src.rdbuf();
+	dst.close();
+	src.close();
+
+	src.open(Bro->L->sRankPVP + std::to_string(Bro->switchRankPvP(Bro->PlayerEXP[P->PlayerID].iPvP_EXP)) + ".png", std::ios::binary);
+	dst.open(Bro->L->sLivePvP_OBS_Export + "P_PVP" + std::to_string(P->iSaveID) + ".png", std::ios::binary);
+	dst << src.rdbuf();
+	dst.close();
+	src.close();
+
 	MISE;
 }
 

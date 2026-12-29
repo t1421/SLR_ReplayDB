@@ -7,14 +7,18 @@
 
 broker *(SQL_MIS_New::Bro) = NULL;
 
-SQL_MIS_New::SQL_MIS_New(std::string _Name) :sName(_Name)
+SQL_MIS_New::SQL_MIS_New(std::string _Name):SQL_MIS_New(_Name, Bro->L->sSQL_Server, Bro->L->sSQL_User, Bro->L->sSQL_PW, Bro->L->sSQL_DB, Bro->L->iSQL_Port)
+{}
+
+SQL_MIS_New::SQL_MIS_New(std::string _Name, std::string _sSQL_Server, std::string _sSQL_User, std::string _sSQL_PW, std::string _sSQL_DB, int _iSQL_Port) :sName(_Name)
 {
 	MISD("--> " + _Name);
 	
 	ConnectOptionsMap connection_properties;
-	connection_properties["hostName"] = sql::SQLString(Bro->L->sSQL_Server);
-	connection_properties["userName"] = sql::SQLString(Bro->L->sSQL_User);
-	connection_properties["password"] = sql::SQLString(Bro->L->sSQL_PW);
+	connection_properties["hostName"] = sql::SQLString(_sSQL_Server);
+	connection_properties["userName"] = sql::SQLString(_sSQL_User);
+	connection_properties["password"] = sql::SQLString(_sSQL_PW);
+	connection_properties["port"] = _iSQL_Port;
 	connection_properties["CLIENT_MULTI_STATEMENTS"] = (true);
 
 	try
@@ -22,7 +26,7 @@ SQL_MIS_New::SQL_MIS_New(std::string _Name) :sName(_Name)
 		driver = get_driver_instance();
 		con = driver->connect(connection_properties);
 
-		con->setSchema(Bro->L->sSQL_DB);
+		con->setSchema(_sSQL_DB);
 	}
 	catch (sql::SQLException &e)
 	{

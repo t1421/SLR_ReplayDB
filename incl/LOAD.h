@@ -17,6 +17,14 @@ public:
 	std::string sSQL_User;
 	std::string sSQL_PW;
 	std::string sSQL_DB;
+	int iSQL_Port;
+
+	std::string sSR_SQL_Server;
+	std::string sSR_SQL_User;
+	std::string sSR_SQL_PW;
+	std::string sSR_SQL_DB;
+	int iSR_SQL_Port;
+
 	std::string sAdminKey;
 	std::string sEventKey;
 
@@ -46,6 +54,8 @@ public:
 	std::string sBOOSTER_PATH;
 	std::string sMAPPIC_PATH;
 	std::string sFUSION_PATH;
+	std::string sRankPVE;
+	std::string sRankPVP;
 
 	std::string sLivePvPPMV;
 	std::string sLivePvP_OBS_Export;
@@ -88,6 +98,13 @@ public:
 	void Load_Count();
 	void Save_Count();
 	void ReplayPlus() { mtxCount.lock(); iReplay++; mtxCount.unlock(); Save_Count(); };
+#endif
+
+#if defined BrokerPVP || defined BrokerWeb || defined BrokerNormal
+	void LoadPlayerEXP_CSV();
+#endif
+#ifndef noSQL
+	void LoadPlayerEXP_SQL();
 #endif
 
 	//BROKER

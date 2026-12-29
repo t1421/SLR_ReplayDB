@@ -15,14 +15,14 @@
 #endif
 
 #if defined BrokerTome || defined BrokerNormal || defined BrokerWeb || defined BrokerLotto || defined BrokerPVP || defined BrokerKing 
+#include "..\incl\Utility.h"
+
 #include "..\incl\Replay.h" 
 #include "..\incl\Reader.h" 
 #include "..\incl\Thread_MIS.h" 
 #endif
 
 #if defined BrokerTome || defined BrokerWeb || defined BrokerLotto || defined BrokerKing || defined BrokerDraft
-#include "..\incl\Utility.h"
-
 #include "..\incl\WEB\WEB_Main.h"
 #include "..\incl\WEB\WEB_Server.h"
 #ifndef BrokerDraft
@@ -414,36 +414,9 @@ void broker::saveQPlayer()
 	}
 	else printf("XXX\n");
 }
-
-void broker::fillPlayerEXP()
-{
-	printf("fillPlayerEXP\n");
-	std::ifstream ifFile;
-	std::string line;
-
-	ifFile.open(L->sRANK_PATH + "EXP.csv", std::ios::binary);
-	if (ifFile.good())
-	{
-		while (getline(ifFile, line))
-		{
-			line.erase(line.size() - 1);
-			PlayerEXP[entry(line, 0, ",")] = atoi(entry(line, 1, ",").c_str());
-			ifFile.clear();
-		}		
-		ifFile.close();
-	}
-	else printf("XXX\n");
-}
-
-int broker::getPlayerEXP(std::string sName)
-{
-	if (sName.rfind("[GM]", 0) == 0)	
-		sName.erase(0, 4);
-	
-	return Bro->PlayerEXP[sName];
-}
-
 #endif
+
+
 
 broker::~broker()
 {
@@ -727,5 +700,79 @@ bool broker::DublicateKingReplay(std::string ReplayID)
 	for (auto G : vKingGames)
 		if (G.ReplayID == ReplayID)return true;
 	return false;
+}
+#endif
+
+#if defined BrokerPVP || defined BrokerWeb || defined BrokerNormal
+unsigned int broker::switchRankPvE(unsigned int iRank)
+{
+	//MISS;
+	if (iRank < 1000)return 1;
+	if (iRank < 3000)return 2;
+	if (iRank < 8000)return 3;
+	if (iRank < 20000)return 4;
+	if (iRank < 50000)return 5;
+	if (iRank < 90000)return 6;
+	if (iRank < 150000)return 7;
+	if (iRank < 250000)return 8;
+	if (iRank < 400000)return 9;
+	if (iRank < 600000)return 10;
+	if (iRank < 1000000)return 11;
+	if (iRank < 1600000)return 12;
+	if (iRank < 2500000)return 13;
+	if (iRank < 3500000)return 14;
+	if (iRank < 4600000)return 15;
+	if (iRank < 5800000)return 16;
+	if (iRank < 7100000)return 17;
+	if (iRank < 8500000)return 18;
+	if (iRank < 1000000)return 19;
+	if (iRank >= 1000000)return 20;
+
+	//MISE;
+	return 0;
+}
+
+unsigned int broker::switchRankPvP(unsigned int iRank)
+{
+	//MISS;
+	if (iRank <  10000)return 0;
+	if (iRank <  20000)return 1;
+	if (iRank <  30000)return 2;
+	if (iRank <  40000)return 3;
+	if (iRank <  60000)return 4;
+	if (iRank <  67000)return 5;
+	if (iRank <  72000)return 6;
+	if (iRank <  76000)return 7;
+	if (iRank <  80000)return 8;
+	if (iRank <  82000)return 9;
+	if (iRank <  84000)return 10;
+	if (iRank <  90000)return 11;
+	if (iRank <  93000)return 12;
+	if (iRank <  96000)return 13;
+	if (iRank < 100000)return 14;
+	if (iRank < 104000)return 15;
+	if (iRank < 108000)return 16;
+	if (iRank < 112000)return 17;
+	if (iRank < 116000)return 18;
+	if (iRank < 120000)return 19;
+	if (iRank < 124000)return 20;
+	if (iRank < 127000)return 21;
+	if (iRank < 130000)return 22;
+	if (iRank < 133000)return 23;
+	if (iRank < 135000)return 24;
+	if (iRank < 139000)return 25;
+	if (iRank < 143000)return 26;
+	if (iRank < 147000)return 27;
+	if (iRank < 151000)return 28;
+	if (iRank < 155000)return 29;
+	if (iRank < 161000)return 30;
+	if (iRank < 167000)return 31;
+	if (iRank < 173000)return 32;
+	if (iRank >= 173000)return 33;
+
+
+
+	//MISE;
+	return 0;
 }
 #endif

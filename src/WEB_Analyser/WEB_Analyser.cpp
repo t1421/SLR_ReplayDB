@@ -1670,7 +1670,7 @@ int WEB_Analyser::getSharedRank()
 	{
 		if (P->Type != 1)continue;
 		iPlayers++;
-		iRank += Bro->getPlayerEXP(P->Name);
+		iRank += Bro->PlayerEXP[P->PlayerID].iPvE_EXP;
 	}
 
 	MISE;

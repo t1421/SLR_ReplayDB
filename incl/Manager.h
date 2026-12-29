@@ -47,7 +47,7 @@ private:
 	void SetCard(unsigned int POS, unsigned short CardID, unsigned char Upgrade, unsigned char Charges, unsigned int Count);
 	void SetLastPlayCard(unsigned int POS, unsigned short CardID, unsigned char Upgrade, unsigned char Charges);
 	void SetCardBack(unsigned int POS, unsigned int iCount);
-	void SetPlayer(unsigned int POS, std::string sName);
+	void SetPlayer(Player* P); // unsigned int POS, std::string sName);
 	void SetActionsPerSec(unsigned int POS, unsigned int iCount);
 	void SetActionLog(std::string);
 	

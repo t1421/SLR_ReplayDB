@@ -33,6 +33,7 @@ int main(int argc, char **argv)
 	L->Load_Settings("Private.ini");	
 	L->ProcessArg(argc, argv);
 	if (L->sSetting != "")L->Load_Settings(L->sSetting);
+	L->LoadPlayerEXP_CSV();
 
 	printf("%s\n", L->sLivePvPPMV);
 

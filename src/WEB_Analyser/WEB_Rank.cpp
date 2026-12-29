@@ -500,7 +500,7 @@ void WEB_Rank::WRefresh()
 
 			break;
 		case 23:
-			WR->AddIMG(wtTabelle->elementAt(i + 1, 3),"RankPVE/" + std::to_string(switchRank(vListe[i].Stamps[5])));
+			WR->AddIMG(wtTabelle->elementAt(i + 1, 3),"RankPVE/" + std::to_string(Bro->switchRankPvE(vListe[i].Stamps[5])));
 			wtTabelle->elementAt(i + 1, 4)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(vListe[i].Stamps[3] / 4)))));
 			wtTabelle->elementAt(i + 1, 5)->addWidget(std::unique_ptr<Wt::WWidget>(std::move(new Wt::WText(std::to_string(vListe[i].Stamps[4] / 4)))));
 			break;
@@ -663,32 +663,4 @@ void WEB_Rank::WRefresh()
 		break;
 	}
 	MISE;
-}
-
-unsigned int WEB_Rank::switchRank(unsigned int iRank)
-{
-	//MISS;
-	if (iRank <    1000)return 1;
-	if (iRank <    3000)return 2;
-	if (iRank <    8000)return 3;
-	if (iRank <   20000)return 4;
-	if (iRank <   50000)return 5;
-	if (iRank <   90000)return 6;
-	if (iRank <  150000)return 7;
-	if (iRank <  250000)return 8;
-	if (iRank <  400000)return 9;
-	if (iRank <  600000)return 10;
-	if (iRank < 1000000)return 11;
-	if (iRank < 1600000)return 12;
-	if (iRank < 2500000)return 13;
-	if (iRank < 3500000)return 14;
-	if (iRank < 4600000)return 15;
-	if (iRank < 5800000)return 16;
-	if (iRank < 7100000)return 17;
-	if (iRank < 8500000)return 18;
-	if (iRank < 1000000)return 19;
-	if (iRank>= 1000000)return 20;
-
-	//MISE;
-	return 0;
 }

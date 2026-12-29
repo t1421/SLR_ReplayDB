@@ -32,6 +32,7 @@ public:
 	//-------------------------------------
 
 	SQL_MIS_New(std::string _Name);
+	SQL_MIS_New(std::string _Name, std::string _sSQL_Server, std::string _sSQL_User, std::string _sSQL_PW, std::string _sSQL_DB, int _iSQL_Port);
 	~SQL_MIS_New();
 
 

@@ -8,7 +8,13 @@
 #ifdef BrokerPVP
 #include "..\incl\CLI11.hpp"
 #endif
+
+#ifndef noSQL
+#include "..\incl\SQL_MIS_New.h"
+#endif
+
 #include <fstream>
+
 
 broker *(LOAD::Bro) = NULL;
 
@@ -33,6 +39,14 @@ void LOAD::Load_Settings(std::string sName)
 			if (INI_Value_Check(line, "SQL_User"))sSQL_User = line.c_str();
 			if (INI_Value_Check(line, "SQL_PW"))sSQL_PW = line.c_str();
 			if (INI_Value_Check(line, "SQL_DB"))sSQL_DB = line.c_str();
+			if (INI_Value_Check(line, "SQL_Port"))iSQL_Port = atoi(line.c_str());
+
+			if (INI_Value_Check(line, "SR_SQL_Server"))sSR_SQL_Server = line.c_str();
+			if (INI_Value_Check(line, "SR_SQL_User"))sSR_SQL_User = line.c_str();
+			if (INI_Value_Check(line, "SR_SQL_PW"))sSR_SQL_PW = line.c_str();
+			if (INI_Value_Check(line, "SR_SQL_DB"))sSR_SQL_DB = line.c_str();
+			if (INI_Value_Check(line, "SR_SQL_Port"))iSR_SQL_Port = atoi(line.c_str());
+
 			if (INI_Value_Check(line, "AdminKey"))sAdminKey = line.c_str();
 			if (INI_Value_Check(line, "EventKey"))sEventKey = line.c_str();
 
@@ -59,6 +73,8 @@ void LOAD::Load_Settings(std::string sName)
 			if (INI_Value_Check(line, "BOOSTER_PATH"))sBOOSTER_PATH = line.c_str();
 			if (INI_Value_Check(line, "MAPPIC_PATH"))sMAPPIC_PATH = line.c_str();
 			if (INI_Value_Check(line, "FUSION_PATH"))sFUSION_PATH = line.c_str();
+			if (INI_Value_Check(line, "RankPVE"))sRankPVE = line.c_str();
+			if (INI_Value_Check(line, "RankPVP"))sRankPVP = line.c_str();
 			
 			if (INI_Value_Check(line, "LivePvPPMV"))sLivePvPPMV = line.c_str();
 			if (INI_Value_Check(line, "LivePvP_OBS_Export"))sLivePvP_OBS_Export = line.c_str();
@@ -195,6 +211,108 @@ void LOAD::Save_Count()
 	}
 
 	mtxCount.unlock();
+	MISE;
+}
+#endif
+
+#if defined BrokerPVP || defined BrokerWeb || defined BrokerNormal
+void LOAD::LoadPlayerEXP_CSV()
+{
+	MISS;
+
+	Bro->PlayerEXP.clear();
+	
+	std::ifstream ifFile;
+	std::string line;
+
+	ifFile.open(sRANK_PATH + "EXP.csv", std::ios::binary);
+	if (ifFile.good())
+	{
+		while (getline(ifFile, line))
+		{
+			//line.erase(line.size() - 1);
+			Bro->PlayerEXP[atoi(entry(line, 0).c_str())] = SQLPlayer(
+				atoi(entry(line, 1).c_str()),
+				atoi(entry(line, 2).c_str()),
+				atoi(entry(line, 3).c_str()),
+				atoi(entry(line, 4).c_str()));
+			ifFile.clear();
+		}
+		ifFile.close();
+	}
+	else printf("XXX\n");
+	MISE;
+}
+
+
+#endif
+
+#ifndef noSQL
+void LOAD::LoadPlayerEXP_SQL()
+{
+	MISS;
+	LoadPlayerEXP_CSV(); // Starte mit alten daten die dan aktualisiert werden;
+
+	SQL_MIS_New* localN = new SQL_MIS_New("EXP1");
+
+	localN->ssSQL << "   SELECT gameplayers.playerID AS PlayerID, ";
+	localN->ssSQL << "			COUNT(*) AS Games, ";
+	localN->ssSQL << "			COALESCE(SUM(game.WinningTeam = gameplayers.Team), 0) AS WonGames ";
+	localN->ssSQL << "     FROM gameplayers ";
+	localN->ssSQL << "     JOIN game ";
+	localN->ssSQL << "       ON game.ID = gameplayers.gameID ";
+	localN->ssSQL << "      AND game.playmodeID = 2 ";
+	localN->ssSQL << "	   JOIN( ";
+	localN->ssSQL << "          SELECT action.gameID, action.playerID ";
+	localN->ssSQL << "            FROM action  ";
+	localN->ssSQL << "            JOIN game AS GG ";
+	localN->ssSQL << "              ON GG.ID = action.gameID ";
+	localN->ssSQL << "             AND GG.playmodeID = 2 ";
+	localN->ssSQL << "        GROUP BY action.gameID, action.playerID ";
+	localN->ssSQL << "          HAVING COUNT(*) >= 10 ";
+	localN->ssSQL << "         ) AS aktiv ";
+	localN->ssSQL << "       ON aktiv.gameID = gameplayers.gameID ";
+	localN->ssSQL << "      AND aktiv.playerID = gameplayers.playerID ";
+	localN->ssSQL << " GROUP BY gameplayers.playerID; ";
+	
+	MISD("Process MIS DB");
+	localN->send();
+	while (localN->res->next()) 
+	{
+		SQLPlayer& P = Bro->PlayerEXP[localN->res->getUInt64(1)];
+		P.iStreamMatches = localN->res->getInt(2);
+		P.iStreamWon = localN->res->getInt(3);
+	}
+
+	localN = new SQL_MIS_New("EXP2", sSR_SQL_Server, sSR_SQL_User, sSR_SQL_PW, sSR_SQL_DB, iSR_SQL_Port);
+	localN->ssSQL << "   SELECT player_id, pve_experience, elo_score";
+	localN->ssSQL << "     FROM player_pvp_1v1_view ";	
+	
+	MISD("Process SLR DB");
+	localN->send();
+	while (localN->res->next())
+	{
+		SQLPlayer& P = Bro->PlayerEXP[localN->res->getUInt64(1)];
+		P.iPvE_EXP = localN->res->getInt(2);
+		P.iPvP_EXP = localN->res->getInt(3);
+	}
+	
+	MISD("Store");
+	std::string sName = Bro->L->sRANK_PATH + "EXP.csv";
+	std::ofstream ofFile;
+	ofFile.open(sName.c_str(), std::ios::binary);
+	if (ofFile.good())
+	{
+		MISD("good");
+		for (const auto& P : Bro->PlayerEXP)
+			ofFile << P.first << ";"
+			<< P.second.iPvE_EXP << ";"
+			<< P.second.iPvP_EXP << ";"
+			<< P.second.iStreamMatches << ";"
+			<< P.second.iStreamWon << ";\n";
+		ofFile.close();
+	}
+
 	MISE;
 }
 #endif
