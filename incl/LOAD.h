@@ -65,6 +65,7 @@ public:
 	int iLivePvPActionPerSec;
 	int iLivePvPActionPerSecNumSec;
 	int iLivePvPLastPlayed;
+	int iLivePvPMatchMessage;
 
 	std::string sChallongeUser;
 	std::string sChallongeAPIKEY;

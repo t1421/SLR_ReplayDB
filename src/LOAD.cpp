@@ -84,6 +84,7 @@ void LOAD::Load_Settings(std::string sName)
 			if (INI_Value_Check(line, "LivePvPActionPerSec"))iLivePvPActionPerSec = atoi(line.c_str());
 			if (INI_Value_Check(line, "LivePvPActionPerSecNumSec"))iLivePvPActionPerSecNumSec = atoi(line.c_str());
 			if (INI_Value_Check(line, "LivePvPLastPlayed"))iLivePvPLastPlayed = atoi(line.c_str());
+			if (INI_Value_Check(line, "LivePvPMatchMessage"))iLivePvPMatchMessage = atoi(line.c_str());
 			
 			
 

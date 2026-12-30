@@ -96,16 +96,17 @@ void Manager::Thread_Function()
 {
 	MISS;
 
-	std::stringstream ssCMD;
 	unsigned int iSaveNr;
 	bool _UpdateCards;
 	bool _UpdateActionLog;
 	bool _UpdateActionPerSec;
 	bool _UpdateLastPlay;
 
+	std::string sMessage;
+	unsigned int iGameHashV1 = 0;
+
 	while (bRunning)
 	{
-		
 		RR = new Replay();
 		iLastAction = 0;		
 		minActionPlayer = 0;
@@ -129,11 +130,22 @@ void Manager::Thread_Function()
 			{
 				if (i > 0 && RR->PlayModeID == 1)if (RR->PlayerMatrix[i]->GroupID != RR->PlayerMatrix[i - 1]->GroupID)iSaveNr = ((iSaveNr / 3)) + 1 * 3;
 				if (i > 0 && RR->PlayModeID == 2)if (RR->PlayerMatrix[i]->GroupID != RR->PlayerMatrix[i - 1]->GroupID)iSaveNr = 3;
-				RR->PlayerMatrix[i]->iSaveID = iSaveNr;
+				RR->PlayerMatrix[i]->iSaveID = iSaveNr;				
+
+				if (iSaveNr == 0)sMessage = RR->PlayerMatrix[i]->Name;
+				if (iSaveNr == 3)sMessage += " vs " + RR->PlayerMatrix[i]->Name;
+
 				iSaveNr++;
 			}
 
-			for each (Player *P in RR->PlayerMatrix)SetPlayer(P);
+			for each (Player * P in RR->PlayerMatrix)SetPlayer(P);							
+
+			//Stream message
+			if (Bro->L->iLivePvPMatchMessage == 1 && iGameHashV1 != RR->Unknow3 * 1000 + RR->Unknow4 && RR->PlayModeID == 2 && RR->MapName.find("2p") != std::string::npos)
+			{
+				Twitch_Message(std::to_string(RR->Seed), sMessage + " on " + ExtractMapName(RR->MapName));
+				iGameHashV1 = RR->Unknow3 * 1000 + RR->Unknow4;
+			}
 						
 			while (RR->readDelta() != -1)
 			{
@@ -353,7 +365,7 @@ void Manager::SetPlayer(Player *P) //(unsigned int POS, std::string sName)
 	dst.close();
 
 	dst.open(Bro->L->sLivePvP_OBS_Export + "P_StreamMatches" + std::to_string(P->iSaveID) + ".txt", std::ios::binary);
-	dst << Bro->PlayerEXP[P->PlayerID].iStreamWon << " / " << Bro->PlayerEXP[P->PlayerID].iStreamMatches ;
+	dst << Bro->PlayerEXP[P->PlayerID].iStreamWon << "/" << Bro->PlayerEXP[P->PlayerID].iStreamMatches ;
 	dst.close();
 	
 	src.open(Bro->L->sRankPVE + std::to_string(Bro->switchRankPvE(Bro->PlayerEXP[P->PlayerID].iPvE_EXP)) + ".png", std::ios::binary);

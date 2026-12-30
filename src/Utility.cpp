@@ -130,7 +130,6 @@ void Twitch_Message(std::string ID, std::string Line1)
 	Twitch_Message(ID, Line1, "");
 }
 
-
 std::string TimeToText(std::time_t timestamp)
 {
 	std::tm localTime;
@@ -147,4 +146,13 @@ std::string TimeToDate(std::time_t timestamp)
 	std::ostringstream oss;
 	oss << std::put_time(&localTime, "%d.%m.%Y");
 	return oss.str();
+}
+
+std::string ExtractMapName(std::string rawMapName)
+{
+	const size_t dot = rawMapName.rfind('.');
+	const size_t end = (dot == std::string::npos) ? rawMapName.size() : dot;
+	const size_t under = rawMapName.substr(0, end).rfind('_');
+	const size_t start = (under == std::string::npos) ? 0 : under + 1;
+	return rawMapName.substr(start, end - start);
 }
